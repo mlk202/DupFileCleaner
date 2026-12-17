@@ -44,6 +44,11 @@ public class ApiClient {
         return new Session(Json.readString(response, "username"), Json.readString(response, "token"));
     }
 
+    /** Oturum gerektirmeyen basit bir GET isteği; cevabın gövdesini döndürür. */
+    public String get(String path) throws ApiException {
+        return request("GET", path, null, null);
+    }
+
     public void sendReport(Session session, ScanReport report) throws ApiException {
         request("POST", "/api/reports", report.toJson(), session.getToken());
     }

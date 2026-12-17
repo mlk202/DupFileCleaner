@@ -320,7 +320,16 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 5. C: dışındaki sürücülerde (USB bellek gibi) Windows çöp kutusu olmayabileceği için kullanıcı ayrıca uyarılır.
 6. Arayüz donmasın diye tarama, silme ve ağ istekleri arka plan thread'lerinde yapılır.
 
-## 10. Testler
+## 10. Güncelleme bildirimi
+
+Uygulamalar açılırken arka planda siteye en son sürümü sorar (`GET /api/downloads` cevabındaki `version`).
+Kendi sürümleri (`Version.CURRENT`) daha eskiyse masaüstünde üstte bir şerit, Android'de bir pencere çıkar ve
+kullanıcı tek tıkla yeni kurulum dosyasını indirir. Siteye ulaşılamazsa uygulama hiçbir şey göstermeden çalışmaya devam eder.
+
+Sadece değişen kısmın indirildiği "fark güncellemesi" değerlendirildi; ancak uygulama kodu 1 MB'tan küçük,
+paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşıklığa değmeyeceğine karar verildi.
+
+## 11. Testler
 
 | Test | Ne doğrulanıyor |
 |---|---|
@@ -333,6 +342,7 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |
 | `UnitTests` | Bilinen SHA-256/MD5 değerleri, fabrikalar, JSON, biçimlendirme |
+| `UpdateCheckerTest` | Sürüm karşılaştırma (1.10.0 > 1.9.2), yeni sürüm varsa doğru indirme bağlantısı, dosya yoksa uyarı çıkmaması |
 | `ApiFlowTest` (sunucu) | Kayıt, rapor gönderme, istatistik; token'sız erişimin ve hatalı şifrenin reddi; girdi doğrulama |
 
 Çalıştırmak için: `gradlew.bat test`

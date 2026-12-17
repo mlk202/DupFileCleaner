@@ -43,6 +43,9 @@ import com.dupfilecleaner.core.model.ScanOptions;
 import com.dupfilecleaner.core.model.ScanResult;
 import com.dupfilecleaner.core.progress.ScanListener;
 import com.dupfilecleaner.core.progress.ScanPhase;
+import com.dupfilecleaner.core.update.UpdateChecker;
+import com.dupfilecleaner.core.update.UpdateInfo;
+import com.dupfilecleaner.core.update.Version;
 
 import java.io.File;
 import java.io.IOException;
@@ -144,6 +147,30 @@ public class ScanActivity extends AppCompatActivity {
         emptyButton.setOnClickListener(v -> confirmEmpty());
 
         refreshButtons();
+        checkForUpdate();
+    }
+
+    /**
+     * Arka planda siteye "yeni sürüm var mı?" diye sorar; varsa bir pencereyle haber verir.
+     * İnternet yoksa ya da site uyuyorsa hiçbir şey göstermez.
+     */
+    private void checkForUpdate() {
+        UpdateChecker checker = new UpdateChecker(new ApiClient(store.getServerUrl()));
+        executor.execute(() -> {
+            UpdateInfo info = checker.check("ANDROID");
+            if (info == null) return;
+            main.post(() -> {
+                if (isFinishing()) return;
+                new AlertDialog.Builder(this)
+                        .setTitle("Yeni sürüm mevcut")
+                        .setMessage("DupFileCleaner " + info.getVersion() + " yayınlandı (sizdeki: "
+                                + Version.CURRENT + "). İndirip kurduğunuzda uygulama güncellenir, ayarlarınız korunur.")
+                        .setPositiveButton("İndir", (d, w) ->
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(info.getDownloadUrl()))))
+                        .setNegativeButton("Sonra", null)
+                        .show();
+            });
+        });
     }
 
     // ------------------------------------------------------------------ menü

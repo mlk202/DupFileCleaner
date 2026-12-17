@@ -18,6 +18,9 @@ import com.dupfilecleaner.core.model.ScanOptions;
 import com.dupfilecleaner.core.model.ScanResult;
 import com.dupfilecleaner.core.progress.ScanListener;
 import com.dupfilecleaner.core.progress.ScanPhase;
+import com.dupfilecleaner.core.update.UpdateChecker;
+import com.dupfilecleaner.core.update.UpdateInfo;
+import com.dupfilecleaner.core.update.Version;
 import com.dupfilecleaner.desktop.DesktopApp;
 import com.dupfilecleaner.desktop.util.AppConfig;
 import com.dupfilecleaner.desktop.util.RecycleBinTrash;
@@ -115,6 +118,8 @@ public class MainView {
     private final Button undoButton = new Button("Geri al");
     private final Button emptyButton = new Button("Çöp kutusunu boşalt");
     private final Label statusLabel = new Label();
+    // Yeni sürüm varsa üstte görünen şerit
+    private final HBox updateBanner = new HBox(12);
     // Silme sırasında görünen ilerleme göstergesi
     private final ProgressBar deleteProgress = new ProgressBar(0);
     private final Label deleteLabel = new Label();
@@ -141,6 +146,7 @@ public class MainView {
         this.trashSize = cleaner.getTrashSize();
         build();
         refreshButtons();
+        checkForUpdate();
     }
 
     public Parent getRoot() {
@@ -150,7 +156,9 @@ public class MainView {
     // ------------------------------------------------------------------ arayüz kurulumu
 
     private void build() {
-        root.setTop(buildHeader());
+        root.setTop(new VBox(buildHeader(), updateBanner));
+        updateBanner.setVisible(false);
+        updateBanner.setManaged(false);
         root.setLeft(buildSidebar());
         root.setCenter(buildResults());
         root.setBottom(buildFooter());
@@ -692,6 +700,53 @@ public class MainView {
         alert.setHeaderText(result.getMovedCount() > 0 ? "Temizlik tamamlandı" : "Hiçbir dosya silinemedi");
         alert.initOwner(root.getScene().getWindow());
         alert.showAndWait();
+    }
+
+    /**
+     * Arka planda siteye "yeni sürüm var mı?" diye sorar. Varsa üstte bir şerit gösterir.
+     * İnternet yoksa ya da site uyuyorsa hiçbir şey göstermez.
+     */
+    private void checkForUpdate() {
+        String platform = SystemInfo.platform();
+        UpdateChecker checker = new UpdateChecker(new ApiClient(config.getServerUrl()));
+        Task<UpdateInfo> task = new Task<>() {
+            @Override
+            protected UpdateInfo call() {
+                return checker.check(platform);
+            }
+        };
+        task.setOnSucceeded(e -> {
+            UpdateInfo info = task.getValue();
+            if (info != null) showUpdateBanner(info);
+        });
+        Thread t = new Thread(task, "update-check");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void showUpdateBanner(UpdateInfo info) {
+        Label text = new Label("Yeni sürüm mevcut: " + info.getVersion()
+                + " (sizdeki: " + Version.CURRENT + "). Güncellemek için indirip kurun; ayarlarınız korunur.");
+        text.getStyleClass().add("update-text");
+        text.setWrapText(true);
+        HBox.setHgrow(text, Priority.ALWAYS);
+
+        Button download = new Button("İndir");
+        download.getStyleClass().add("primary");
+        download.setOnAction(e -> app.openInBrowser(info.getDownloadUrl()));
+
+        Button close = new Button("✕");
+        close.getStyleClass().add("update-close");
+        close.setOnAction(e -> {
+            updateBanner.setVisible(false);
+            updateBanner.setManaged(false);
+        });
+
+        updateBanner.getChildren().setAll(text, download, close);
+        updateBanner.setAlignment(Pos.CENTER_LEFT);
+        updateBanner.getStyleClass().add("update-banner");
+        updateBanner.setVisible(true);
+        updateBanner.setManaged(true);
     }
 
     private void undo() {

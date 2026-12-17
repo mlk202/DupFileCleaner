@@ -109,3 +109,8 @@
 .delete-label { -fx-font-weight: bold; -fx-text-fill: #10224a; }
 .delete-progress > .bar { -fx-background-color: #ffc21a; -fx-background-radius: 4; -fx-background-insets: 0; }
 .delete-progress > .track { -fx-background-color: #e3e8f2; -fx-background-radius: 4; }
+
+/* Güncelleme şeridi */
+.update-banner { -fx-background-color: #fff2c2; -fx-border-color: transparent transparent #e0a400 transparent; -fx-padding: 10 20; }
+.update-text { -fx-text-fill: #7a5200; -fx-font-weight: bold; }
+.update-close { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: #7a5200; }
