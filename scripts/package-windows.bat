@@ -10,7 +10,9 @@ setlocal
 cd /d "%~dp0\.."
 
 set JPACKAGE=jpackage
-if defined JAVA_HOME set JPACKAGE="%JAVA_HOME%\bin\jpackage.exe"
+REM JAVA_HOME tanimli degilse C:\Program Files\Java altindaki JDK aranir
+for /d %%D in ("%ProgramFiles%\Java\jdk-*") do if exist "%%D\bin\jpackage.exe" set JPACKAGE="%%D\bin\jpackage.exe"
+if defined JAVA_HOME if exist "%JAVA_HOME%\bin\jpackage.exe" set JPACKAGE="%JAVA_HOME%\bin\jpackage.exe"
 
 echo [1/4] Uygulama derleniyor...
 call gradlew.bat :desktop:collectJars
