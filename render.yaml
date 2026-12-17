@@ -33,4 +33,4 @@ services:
       - key: DOWNLOAD_MAC_URL
         value: /downloads/DupFileCleaner-Mac.dmg
       - key: DOWNLOAD_ANDROID_URL
-        value: /downloads/DupFileCleaner.apk
+        value: https://github.com/mlk202/DupFileCleaner/releases/latest/download/DupFileCleaner.apk
