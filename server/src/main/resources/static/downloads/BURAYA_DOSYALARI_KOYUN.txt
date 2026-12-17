@@ -1,8 +1,7 @@
 Bu klasöre koyduğunuz dosyalar sitede indirilebilir olur:
 
-  DupFileCleaner-Windows.zip   -> https://siteniz/downloads/DupFileCleaner-Windows.zip
+  DupFileCleaner-Setup.exe     -> https://siteniz/downloads/DupFileCleaner-Setup.exe
   DupFileCleaner.apk           -> https://siteniz/downloads/DupFileCleaner.apk
 
-Windows zip'i büyükse (GitHub tek dosyada 100 MB'a izin verir) dosyayı
+Windows kurulum dosyası büyükse (GitHub tek dosyada 100 MB'a izin verir) dosyayı
 GitHub Releases'a yükleyip linkini Render'da DOWNLOAD_WINDOWS_URL olarak verin.
-Ayrıntılar: docs/KURULUM.md -> "Paketleme" ve "Ayarlar"

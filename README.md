@@ -50,24 +50,18 @@ Ayrıntılar, UML diyagramları ve SOLID prensipleri için [docs/MIMARI.md](docs
 | `server/` | Spring Boot REST API ve web sitesi |
 | `desktop/` | JavaFX masaüstü uygulaması (Windows, Mac) |
 | `android/` | Android uygulaması |
-| `scripts/` | Windows/Mac paketleme ve demo dosya scriptleri |
-| `docs/` | Mimari ve kurulum dökümanları |
+| `scripts/`, `installer/` | Windows/Mac kurulum paketi ve demo dosya scriptleri |
+| `docs/` | Mimari döküman ve görseller |
 
-## Hızlı başlangıç
+## Çalıştırma
 
 Java 17 veya daha yenisi gerekir.
 
 ```bash
-./gradlew test               # testleri çalıştır
-./gradlew :server:bootRun    # siteyi başlat → http://localhost:8080
-./gradlew :desktop:run       # masaüstü uygulamasını aç
+./gradlew test               # testler
+./gradlew :server:bootRun    # site → http://localhost:8080
+./gradlew :desktop:run       # masaüstü uygulaması
 ```
 
 Windows'ta `./gradlew` yerine `gradlew.bat` yazın. Android uygulaması için `android/` klasörünü Android Studio ile açın.
-
-Paketleme, yayınlama ve ayarlar: [docs/KURULUM.md](docs/KURULUM.md)
-
-## Dökümanlar
-
-- [Kurulum ve derleme](docs/KURULUM.md)
-- [Mimari ve tasarım desenleri](docs/MIMARI.md)
+Kurulum paketleri `scripts/` klasöründeki scriptlerle üretilir. Mimari ayrıntılar için [docs/MIMARI.md](docs/MIMARI.md).
