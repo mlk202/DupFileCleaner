@@ -2,6 +2,11 @@
 
 Bilgisayardaki ve telefondaki **kopya dosyaları içeriğe bakarak bulan** ve güvenle temizleyen sistem.
 
+**Geliştirenler:** [Melike Çelen](https://github.com/mlk202) ve [Ahmet Alperen Doğan](https://github.com/alperen101)
+Software Design and Architecture dersi projesi
+
+**Site:** https://dupfilecleaner.onrender.com
+
 | Parça | Teknoloji | Ne yapar |
 |---|---|---|
 | `core/` | Saf Java (dış kütüphane yok) | Tarama, kopya bulma, çöp kutusuna gönderme, geri alma. **Masaüstü ve Android aynı kodu kullanır.** |

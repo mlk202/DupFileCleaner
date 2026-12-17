@@ -85,7 +85,7 @@ public class LoginView {
                 logo, title, subtitle,
                 new Label("Kullanıcı adı"), usernameField,
                 new Label("Şifre"), passwordField,
-                buttons, message, advanced, offline, site);
+                buttons, message, advanced, offline, site, credits());
         card.getStyleClass().add("card");
         card.setPadding(new Insets(32));
         card.setMaxWidth(420);
@@ -97,6 +97,14 @@ public class LoginView {
 
         loginButton.setOnAction(e -> submit(false));
         registerButton.setOnAction(e -> submit(true));
+    }
+
+    private static Label credits() {
+        Label l = new Label("Melike Çelen ve Ahmet Alperen Doğan tarafından geliştirildi");
+        l.getStyleClass().add("hint");
+        l.setWrapText(true);
+        l.setPadding(new Insets(8, 0, 0, 0));
+        return l;
     }
 
     private void submit(boolean register) {

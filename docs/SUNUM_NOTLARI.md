@@ -1,7 +1,9 @@
 # Sunum Notları
 
-Yaklaşık **12-15 dakikalık** bir sunum için hazırlandı. İki kişi olduğunuz için bölümler **Kişi A** ve
-**Kişi B** olarak ayrıldı; istediğiniz gibi değiştirebilirsiniz.
+**Sunanlar:** Melike Çelen ve Ahmet Alperen Doğan
+
+Yaklaşık **12-15 dakikalık** bir sunum için hazırlandı. Bölümler **Kişi A** ve **Kişi B** olarak ayrıldı;
+kimin hangi bölümü anlatacağına birlikte karar verin.
 
 ---
 
