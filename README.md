@@ -51,7 +51,7 @@ Ayrıntılar, UML diyagramları ve SOLID prensipleri için [docs/MIMARI.md](docs
 | `desktop/` | JavaFX masaüstü uygulaması (Windows, Mac) |
 | `android/` | Android uygulaması |
 | `scripts/` | Windows/Mac paketleme ve demo dosya scriptleri |
-| `docs/` | Mimari, kurulum ve sunum dökümanları |
+| `docs/` | Mimari ve kurulum dökümanları |
 
 ## Hızlı başlangıç
 
@@ -71,4 +71,3 @@ Kurulum, internete yayınlama ve paketleme adımları: [docs/KURULUM.md](docs/KU
 
 - [Kurulum ve yayınlama kılavuzu](docs/KURULUM.md)
 - [Mimari ve tasarım desenleri](docs/MIMARI.md)
-- [Sunum notları](docs/SUNUM_NOTLARI.md)

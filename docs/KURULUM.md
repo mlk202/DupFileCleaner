@@ -16,7 +16,6 @@ Projenin genel tanıtımı için [README](../README.md) sayfasına bakın.
 | 5 | Siteyi internete yayınla (GitHub + Render) | 20 dk |
 | 6 | Site adresini uygulamalara yaz | 5 dk |
 | 7 | Uygulamaları paketleyip siteye koy | 20 dk |
-| 8 | Sunum provası | — |
 
 > **İpucu:** 1. adımdaki indirmeler uzun sürdüğü için hepsini aynı anda başlatın.
 
@@ -45,7 +44,7 @@ gradlew.bat :server:bootRun
 İlk çalıştırmada gerekli kütüphaneler indirilir (birkaç dakika). `Started ServerApplication` yazısını görünce
 tarayıcıda **http://localhost:8080** adresini açın → site açılır. Kayıt olup panele girebilirsiniz.
 
-Testleri çalıştırmak için (sunumda göstermek için güzel):
+Testleri çalıştırmak için:
 
 ```bat
 gradlew.bat test
@@ -113,7 +112,7 @@ git push -u origin main
 4. Bitince adresiniz görünür: ör. `https://dupfilecleaner.onrender.com` (isim alınmışsa sonuna ek gelir, ör. `dupfilecleaner-ab12`).
 
 > **Önemli — ücretsiz planın davranışı:** 15 dakika kimse girmezse site uyur; sonraki ilk açılış ~1 dakika sürer.
-> **Sunumdan 5 dakika önce siteyi tarayıcıda açın** ki uyanık olsun. Ücretsiz veritabanı 30 gün geçerlidir.
+> **Siteyi birine göstermeden birkaç dakika önce tarayıcıda açın** ki uyanık olsun. Ücretsiz veritabanı 30 gün geçerlidir.
 
 ---
 
@@ -166,20 +165,7 @@ zip'i, dmg'yi (ve APK'yı) sürükleyip yayınlayın. Dosyaya sağ tıklayıp ba
 
 ---
 
-## 8. Sunum günü kontrol listesi
-
-- [ ] Siteyi 5 dk önce aç (uyansın), kendi hesabınla giriş yap, paneli bir sekmede açık bırak
-- [ ] `DupDemo` klasörünü yeniden oluştur (`scripts\demo-dosyalari-olustur.bat`)
-- [ ] Emülatörü önceden aç, içine kopya fotoğrafları sürükle, uygulamaya giriş yap
-- [ ] Masaüstü uygulamasında giriş yapılmış olsun
-- [ ] İnternet giderse B planı: sunucuyu `gradlew.bat :server:bootRun` ile yerelde çalıştır, adresleri `localhost:8080` / `10.0.2.2:8080` yap
-- [ ] `gradlew.bat test` çıktısını göstermeye hazır ol
-
-Ayrıntılı sunum akışı: [docs/SUNUM_NOTLARI.md](SUNUM_NOTLARI.md)
-
----
-
-## 9. İsteğe bağlı: sitenin hiç uyumaması ve Google'da çıkması
+## 8. İsteğe bağlı: sitenin hiç uyumaması ve Google'da çıkması
 
 İkisi de kod gerektirmez; siteyi Render'a yükledikten sonra yapılır.
 
@@ -227,7 +213,7 @@ dupfilecleaner/
 ├── desktop/       JavaFX masaüstü uygulaması
 ├── android/       Android Studio projesi (core'u ../core'dan kullanır)
 ├── scripts/       Windows paketleme ve demo dosya scriptleri
-├── docs/          Mimari ve sunum notları
+├── docs/          Mimari ve kurulum dökümanları
 ├── Dockerfile     Sunucunun Docker imajı (Render kullanır)
 └── render.yaml    Render kurulum dosyası
 ```
