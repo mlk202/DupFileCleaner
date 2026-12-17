@@ -81,6 +81,8 @@ public class MainView {
     private static final Map<String, String> KEEP_LABELS = new LinkedHashMap<>();
     /** Ekranda görünen ad -> en küçük dosya boyutu */
     private static final Map<String, Long> SIZE_LIMITS = new LinkedHashMap<>();
+    private static final String TYPE_PERSONAL = "Kişisel dosyalar (önerilen)";
+    private static final String TYPE_ALL = "Tüm dosya türleri";
 
     static {
         for (String id : KeepStrategyFactory.availableIds()) {
@@ -103,6 +105,7 @@ public class MainView {
     private final ListView<String> rootList = new ListView<>(roots);
     private final ComboBox<String> keepBox = new ComboBox<>();
     private final ComboBox<String> sizeBox = new ComboBox<>();
+    private final ComboBox<String> typeBox = new ComboBox<>();
     private final Button scanButton = new Button("Taramayı başlat");
     private final ProgressBar progress = new ProgressBar(0);
     private final Label phaseLabel = new Label("Hazır");
@@ -226,6 +229,17 @@ public class MainView {
         keepBox.getSelectionModel().selectFirst();
         keepBox.setMaxWidth(Double.MAX_VALUE);
 
+        // Varsayılan: sadece kişisel dosyalar. Programlar ve oyunlar çalışmak için
+        // aynı dosyanın kopyalarına ihtiyaç duyar; onların dosyaları taranmaz.
+        typeBox.getItems().addAll(TYPE_PERSONAL, TYPE_ALL);
+        typeBox.getSelectionModel().selectFirst();
+        typeBox.setMaxWidth(Double.MAX_VALUE);
+        typeBox.setOnAction(e -> {
+            if (TYPE_ALL.equals(typeBox.getValue()) && !confirmAllTypes()) {
+                typeBox.getSelectionModel().select(TYPE_PERSONAL);
+            }
+        });
+
         sizeBox.getItems().addAll(SIZE_LIMITS.keySet());
         sizeBox.getSelectionModel().selectFirst();
         sizeBox.setMaxWidth(Double.MAX_VALUE);
@@ -252,7 +266,7 @@ public class MainView {
         keepHint.setMaxWidth(Double.MAX_VALUE);
         keepHint.setMinHeight(Region.USE_PREF_SIZE);
 
-        Label safety = new Label("Sistem klasörleri (Windows, Program Files) taranmaz.");
+        Label safety = new Label("Sistem klasörleri, programlar ve oyunlar taranmaz.");
         safety.setWrapText(true);
         // Uzun yazı "..." ile kesilmesin, alt satıra geçsin
         safety.setMaxWidth(Double.MAX_VALUE);
@@ -262,7 +276,7 @@ public class MainView {
         VBox side = new VBox(8,
                 section("Taranacak yerler"), rootList, folderButtons,
                 section("Kopyalardan hangisi kalsın?"), keepBox, keepHint,
-                section("Taranacak dosyalar"), sizeBox,
+                section("Taranacak dosyalar"), typeBox, sizeBox,
                 spacer(8), scanButton, progress, phaseLabel, countLabel,
                 spacer(4), safety);
         side.setPadding(new Insets(20));
@@ -441,6 +455,7 @@ public class MainView {
         ScanOptions options = ScanOptions.builder()
                 .addRoots(new ArrayList<>(roots))
                 .minFileSize(SIZE_LIMITS.get(sizeBox.getValue()))
+                .allFileTypes(TYPE_ALL.equals(typeBox.getValue()))
                 .build();
 
         scanning = true;
@@ -747,6 +762,18 @@ public class MainView {
         updateBanner.getStyleClass().add("update-banner");
         updateBanner.setVisible(true);
         updateBanner.setManaged(true);
+    }
+
+    /** "Tüm dosya türleri" seçilince kullanıcıyı bir kez uyarır. */
+    private boolean confirmAllTypes() {
+        Alert alert = new Alert(Alert.AlertType.WARNING,
+                "Bu seçenekte program ve oyun dosyaları da taranır. Bazı programlar çalışmak için "
+                        + "aynı dosyanın kopyalarına ihtiyaç duyar; bunları silerseniz program açılmayabilir.\n\n"
+                        + "Sadece ne olduğunu bildiğiniz dosyaları silin.",
+                ButtonType.OK, ButtonType.CANCEL);
+        alert.setHeaderText("Tüm dosya türleri taransın mı?");
+        alert.initOwner(root.getScene().getWindow());
+        return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
     private void undo() {

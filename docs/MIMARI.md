@@ -313,12 +313,15 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 
 ## 9. Uygulamalardaki güvenlik kuralları
 
-1. Sistem klasörleri (Windows, Program Files, AppData, Android/data...) taranmaz.
-2. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
-3. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
-4. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
-5. C: dışındaki sürücülerde (USB bellek gibi) Windows çöp kutusu olmayabileceği için kullanıcı ayrıca uyarılır.
-6. Arayüz donmasın diye tarama, silme ve ağ istekleri arka plan thread'lerinde yapılır.
+1. Varsayılan olarak sadece kişisel dosya türleri (fotoğraf, video, müzik, belge, arşiv) taranır (`FileTypes.PERSONAL`).
+   Programlar ve oyunlar aynı dosyanın kopyalarına bilerek ihtiyaç duyar (.dll, .exe, veri paketleri); bunlar silinirse
+   program bozulur. Kullanıcı isterse uyarıyı onaylayarak "Tüm dosya türleri" seçeneğini açabilir.
+2. Sistem ve oyun klasörleri (Windows, Program Files, AppData, Steam, Epic Games, Riot Games, Android/data...) hiç taranmaz.
+3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
+4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
+5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
+6. C: dışındaki sürücülerde (USB bellek gibi) Windows çöp kutusu olmayabileceği için kullanıcı ayrıca uyarılır.
+7. Arayüz donmasın diye tarama, silme ve ağ istekleri arka plan thread'lerinde yapılır.
 
 ## 10. Güncelleme bildirimi
 
@@ -338,6 +341,8 @@ paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşı
 | `cleanMovesToTrashAndUndoRestores` | Silinen dosya çöpe gidiyor, "Geri al" ile geri geliyor |
 | `neverRemovesAllCopiesOfAFile` | Hepsi seçilse bile bir dosya kalıyor |
 | `skipsSystemAndHiddenFolders` | Windows, node_modules, gizli klasörler taranmıyor |
+| `scansOnlyPersonalFilesByDefault` | Program klasöründeki iki aynı .dll'ye dokunulmuyor, fotoğraf kopyası bulunuyor |
+| `skipsGameFolders` | Steam, Riot Games, Epic Games klasörleri hiç taranmıyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |

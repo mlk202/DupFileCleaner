@@ -81,6 +81,8 @@ public class FileScanner {
             if (!attrs.isRegularFile() || attrs.isSymbolicLink()) return FileVisitResult.CONTINUE;
             if (attrs.size() < options.getMinFileSize()) return FileVisitResult.CONTINUE;
             if (!options.isIncludeHidden() && isHidden(file)) return FileVisitResult.CONTINUE;
+            Path fileName = file.getFileName();
+            if (fileName != null && !options.isAllowedFile(fileName.toString())) return FileVisitResult.CONTINUE;
 
             Path absolute = file.toAbsolutePath();
             // Aynı klasör iki kez seçildiyse (ör. hem C:\ hem C:\Users) dosyayı iki kez sayma

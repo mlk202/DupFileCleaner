@@ -44,7 +44,8 @@ class DupFileCleanerTest {
     }
 
     private ScanResult scan(String keepStrategy) {
-        ScanOptions options = ScanOptions.builder().addRoot(root.toString()).build();
+        // Bu testler kopya bulma mantığını sınar; dosya türü filtresi ayrı testlerde
+        ScanOptions options = ScanOptions.builder().addRoot(root.toString()).allFileTypes(true).build();
         return cleaner.scan(options, HashStrategyFactory.create("SHA-256"),
                 KeepStrategyFactory.create(keepStrategy), ScanListener.NONE);
     }
@@ -174,7 +175,7 @@ class DupFileCleanerTest {
         TestFiles.write(root, "a.bin", data, 1000);
         TestFiles.write(root, "b.bin", data, 2000);
 
-        ScanResult result = c.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+        ScanResult result = c.scan(ScanOptions.builder().addRoot(root.toString()).allFileTypes(true).build(),
                 HashStrategyFactory.create("MD5"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST), ScanListener.NONE);
         CleanResult clean = c.clean(result.getGroups(), result.getGroups().get(0).getRemovable());
 
@@ -209,5 +210,36 @@ class DupFileCleanerTest {
         assertEquals(3, events.size());
         assertEquals("1/3:true", events.get(0));
         assertEquals("3/3:true", events.get(2));
+    }
+
+    @Test
+    void scansOnlyPersonalFilesByDefault() throws Exception {
+        byte[] photo = TestFiles.randomBytes(5_000, 11);
+        byte[] dll = TestFiles.randomBytes(5_000, 12);
+        TestFiles.write(root, "Fotograflar/tatil.JPG", photo, 1000);
+        TestFiles.write(root, "Indirilenler/tatil (1).jpg", photo, 2000);
+        // Bir programın klasöründe bilerek duran iki aynı .dll: dokunulmamalı
+        TestFiles.write(root, "Araclar/Program/bin/engine.dll", dll, 1000);
+        TestFiles.write(root, "Araclar/Program/plugins/engine.dll", dll, 1000);
+
+        ScanResult result = cleaner.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+                HashStrategyFactory.create("SHA-256"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST),
+                ScanListener.NONE);
+
+        assertEquals(2, result.getScannedFileCount());
+        assertEquals(1, result.getGroups().size());
+        assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("tatil.JPG"));
+    }
+
+    @Test
+    void skipsGameFolders() throws Exception {
+        byte[] texture = TestFiles.randomBytes(5_000, 13);
+        TestFiles.write(root, "SteamLibrary/steamapps/common/Oyun/doku1.png", texture, 1000);
+        TestFiles.write(root, "SteamLibrary/steamapps/common/Oyun/doku2.png", texture, 1000);
+        TestFiles.write(root, "Riot Games/Oyun2/doku.png", texture, 1000);
+        TestFiles.write(root, "Epic Games/Oyun3/doku.png", texture, 1000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        assertEquals(0, result.getScannedFileCount());
     }
 }

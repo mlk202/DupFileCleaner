@@ -67,6 +67,18 @@ class UnitTests {
     }
 
     @Test
+    void personalFileTypes() {
+        ScanOptions personal = ScanOptions.builder().addRoot("/tmp").build();
+        assertTrue(personal.isAllowedFile("Tatil.JPG"));
+        assertTrue(personal.isAllowedFile("odev.docx"));
+        assertTrue(!personal.isAllowedFile("engine.dll"));
+        assertTrue(!personal.isAllowedFile("oyun.exe"));
+        assertTrue(!personal.isAllowedFile("README"));
+        ScanOptions all = ScanOptions.builder().addRoot("/tmp").allFileTypes(true).build();
+        assertTrue(all.isAllowedFile("engine.dll"));
+    }
+
+    @Test
     void formatsBytes() {
         assertEquals("512 B", Format.bytes(512));
         assertEquals("1.5 KB", Format.bytes(1536));

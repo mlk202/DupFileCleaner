@@ -24,13 +24,19 @@ public class ScanOptions {
             "$recycle.bin", "system volume information", "recovery", "$windows.~bt", "$windows.~ws",
             "system", "library", "applications", "bin", "boot", "dev", "etc", "lib", "lib64",
             "proc", "sbin", "sys", "usr", "var", "snap",
-            "android", "node_modules", ".git", ".gradle", ".m2", ".idea", ".dupfilecleaner"
+            "android", "node_modules", ".git", ".gradle", ".m2", ".idea", ".dupfilecleaner",
+            // Oyun ve uygulama mağazası klasörleri: oyunlar aynı dosyanın kopyalarına ihtiyaç duyar
+            "steam", "steamapps", "steamlibrary", "epic games", "riot games", "ubisoft",
+            "ubisoft game launcher", "ea games", "ea app", "origin games", "gog games", "gog galaxy",
+            "battle.net", "xboxgames", "windowsapps", "games"
     )));
 
     private final List<String> roots;
     private final Set<String> excludedDirNames;
     private final long minFileSize;
     private final boolean includeHidden;
+    /** Sadece bu uzantılar taranır; null ise bütün dosya türleri. */
+    private final Set<String> allowedExtensions;
 
     private ScanOptions(Builder b) {
         this.roots = Collections.unmodifiableList(new ArrayList<String>(b.roots));
@@ -41,6 +47,7 @@ public class ScanOptions {
         this.excludedDirNames = Collections.unmodifiableSet(lower);
         this.minFileSize = b.minFileSize;
         this.includeHidden = b.includeHidden;
+        this.allowedExtensions = b.allowedExtensions;
     }
 
     public static Builder builder() {
@@ -63,11 +70,17 @@ public class ScanOptions {
         return includeHidden;
     }
 
+    /** Bu dosya türü taranacak mı? */
+    public boolean isAllowedFile(String fileName) {
+        return allowedExtensions == null || allowedExtensions.contains(FileTypes.extensionOf(fileName));
+    }
+
     public static class Builder {
         private final List<String> roots = new ArrayList<String>();
         private final Set<String> excludedDirNames = new HashSet<String>(DEFAULT_EXCLUDED_DIRS);
         private long minFileSize = 1;
         private boolean includeHidden = false;
+        private Set<String> allowedExtensions = FileTypes.PERSONAL; // varsayılan: sadece kişisel dosyalar
 
         public Builder addRoot(String root) {
             roots.add(root);
@@ -86,6 +99,12 @@ public class ScanOptions {
 
         public Builder minFileSize(long bytes) {
             this.minFileSize = Math.max(1, bytes);
+            return this;
+        }
+
+        /** true: bütün dosya türleri taranır; false (varsayılan): sadece kişisel dosyalar. */
+        public Builder allFileTypes(boolean all) {
+            this.allowedExtensions = all ? null : FileTypes.PERSONAL;
             return this;
         }
 
