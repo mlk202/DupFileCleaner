@@ -65,9 +65,9 @@ Java 17 veya daha yenisi gerekir.
 
 Windows'ta `./gradlew` yerine `gradlew.bat` yazın. Android uygulaması için `android/` klasörünü Android Studio ile açın.
 
-Kurulum, internete yayınlama ve paketleme adımları: [docs/KURULUM.md](docs/KURULUM.md)
+Paketleme, yayınlama ve ayarlar: [docs/KURULUM.md](docs/KURULUM.md)
 
 ## Dökümanlar
 
-- [Kurulum ve yayınlama kılavuzu](docs/KURULUM.md)
+- [Kurulum ve derleme](docs/KURULUM.md)
 - [Mimari ve tasarım desenleri](docs/MIMARI.md)
