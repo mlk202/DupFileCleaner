@@ -34,6 +34,7 @@ import com.dupfilecleaner.core.api.ScanReport;
 import com.dupfilecleaner.core.api.Session;
 import com.dupfilecleaner.core.clean.AppTrash;
 import com.dupfilecleaner.core.clean.CleanResult;
+import com.dupfilecleaner.core.clean.DeleteListener;
 import com.dupfilecleaner.core.hash.HashStrategyFactory;
 import com.dupfilecleaner.core.keep.KeepStrategyFactory;
 import com.dupfilecleaner.core.model.DuplicateGroup;
@@ -329,12 +330,46 @@ public class ScanActivity extends AppCompatActivity {
         }
         List<DuplicateGroup> groups = lastResult.getGroups();
         setFooterEnabled(false);
-        status.setText("Temizleniyor...");
+        scanButton.setEnabled(false);
+        status.setText("");
+        progress.setVisibility(View.VISIBLE);
+        progress.setIndeterminate(false);
+        progress.setProgress(0);
+        phaseLabel.setText("Siliniyor: 0 / " + entries.size());
+
+        // OBSERVER: her dosya silindiğinde ilerleme çubuğu ve listedeki satır anında güncellenir
+        DeleteListener listener = new DeleteListener() {
+            private long lastUpdate;
+
+            @Override
+            public void onFileDone(FileEntry file, boolean success, int done, int total) {
+                FileItem item = byPath.get(file.getPath());
+                long now = System.currentTimeMillis();
+                boolean refreshCounter = done == total || now - lastUpdate >= 50;
+                if (refreshCounter) lastUpdate = now;
+                main.post(() -> {
+                    if (success && item != null) {
+                        item.trashed = true;
+                        item.checked = false;
+                        int index = adapter.getItems().indexOf(item);
+                        if (index >= 0) adapter.notifyItemChanged(index);
+                    }
+                    if (refreshCounter) {
+                        progress.setProgress(done * 1000 / total);
+                        phaseLabel.setText("Siliniyor: " + done + " / " + total + "  " + file.getFileName());
+                    }
+                });
+            }
+        };
 
         executor.execute(() -> {
-            CleanResult result = cleaner.clean(groups, entries);
+            CleanResult result = cleaner.clean(groups, entries, listener);
             notifyMediaStore(result.getMovedPaths());
             main.post(() -> {
+                progress.setVisibility(View.GONE);
+                scanButton.setEnabled(true);
+                phaseLabel.setText("Temizlik tamamlandı");
+                showCleanSummary(result);
                 List<FileItem> batch = new ArrayList<>();
                 for (String path : result.getMovedPaths()) {
                     FileItem item = byPath.get(path);
@@ -357,6 +392,30 @@ public class ScanActivity extends AppCompatActivity {
                 sendReport(result);
             });
         });
+    }
+
+    /** İşlem bitince kısa bir özet gösterir; silinemeyen dosya varsa nedenini yazar. */
+    private void showCleanSummary(CleanResult result) {
+        StringBuilder text = new StringBuilder();
+        text.append(result.getMovedCount()).append(" kopya çöp kutusuna taşındı, ")
+            .append(Format.bytes(result.getMovedBytes())).append(" yer açılacak.\n\n")
+            .append("Fikrinizi değiştirirseniz \"Geri al\"a dokunun. Yer açmak için \"Çöp kutusunu boşalt\"ı kullanın.");
+        if (!result.getFailures().isEmpty()) {
+            text.append("\n\n").append(result.getFailures().size()).append(" dosya silinemedi:");
+            int shown = 0;
+            for (String f : result.getFailures()) {
+                if (shown++ == 5) {
+                    text.append("\n... ve ").append(result.getFailures().size() - 5).append(" dosya daha");
+                    break;
+                }
+                text.append("\n• ").append(f);
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(result.getMovedCount() > 0 ? "Temizlik tamamlandı" : "Hiçbir dosya silinemedi")
+                .setMessage(text.toString())
+                .setPositiveButton("Tamam", null)
+                .show();
     }
 
     private void undo() {

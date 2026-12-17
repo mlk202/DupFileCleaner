@@ -222,7 +222,7 @@ sequenceDiagram
 | **Strategy** | `TrashStrategy` (`AppTrash` / `RecycleBinTrash`) | Silinen dosyanın gideceği yer platforma göre değişir: Windows'ta Geri Dönüşüm Kutusu, Android'de uygulama çöp kutusu. |
 | **Factory** | `HashStrategyFactory`, `KeepStrategyFactory` | Arayüz sadece ismi verir ("SHA-256"); doğru nesneyi fabrika üretir. |
 | **Command** | `DeleteCommand`, `CommandHistory` | Silme işlemi nesne olarak saklanır; çöp kutusu destekliyorsa "Geri al" ile tersine çevrilir. |
-| **Observer** | `ScanListener` | Core ilerlemeyi bildirir, arayüz dinler. Core, JavaFX veya Android hakkında hiçbir şey bilmez. |
+| **Observer** | `ScanListener`, `DeleteListener` | Core tarama ve silme ilerlemesini bildirir, arayüz dinler (ilerleme çubukları, tablodaki satırın anında "Silindi" olması). Core, JavaFX veya Android hakkında hiçbir şey bilmez. |
 | **Builder** | `ScanOptions.builder()` | Çok sayıda isteğe bağlı ayar okunaklı biçimde kurulur ve geçersiz ayar (klasör yok) baştan engellenir. |
 | **Adapter** | Android `FileAdapter` | Dosya listesini RecyclerView'ın beklediği arayüze uyarlar. |
 | **Repository** | `server/repository/*` | Veritabanı erişimi soyutlanır; SQL yazılmaz. H2'den PostgreSQL'e geçmek kod değiştirmez. |
@@ -331,6 +331,7 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 | `skipsSystemAndHiddenFolders` | Windows, node_modules, gizli klasörler taranmıyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
+| `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |
 | `UnitTests` | Bilinen SHA-256/MD5 değerleri, fabrikalar, JSON, biçimlendirme |
 | `ApiFlowTest` (sunucu) | Kayıt, rapor gönderme, istatistik; token'sız erişimin ve hatalı şifrenin reddi; girdi doğrulama |
 

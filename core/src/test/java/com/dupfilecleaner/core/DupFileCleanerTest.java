@@ -183,4 +183,31 @@ class DupFileCleanerTest {
         assertTrue(deleted.get(0).endsWith("b.bin"));
         assertFalse(c.canUndo());
     }
+
+    @Test
+    void reportsProgressForEveryDeletedFile() throws Exception {
+        byte[] a = TestFiles.randomBytes(2_000, 9);
+        byte[] b = TestFiles.randomBytes(3_000, 10);
+        TestFiles.write(root, "a1.bin", a, 1000);
+        TestFiles.write(root, "a2.bin", a, 2000);
+        TestFiles.write(root, "a3.bin", a, 3000);
+        TestFiles.write(root, "b1.bin", b, 1000);
+        TestFiles.write(root, "b2.bin", b, 2000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        List<FileEntry> removable = new ArrayList<FileEntry>();
+        for (com.dupfilecleaner.core.model.DuplicateGroup g : result.getGroups()) removable.addAll(g.getRemovable());
+
+        final List<String> events = new ArrayList<String>();
+        CleanResult clean = cleaner.clean(result.getGroups(), removable, new com.dupfilecleaner.core.clean.DeleteListener() {
+            public void onFileDone(FileEntry file, boolean success, int done, int total) {
+                events.add(done + "/" + total + ":" + success);
+            }
+        });
+
+        assertEquals(3, clean.getMovedCount());
+        assertEquals(3, events.size());
+        assertEquals("1/3:true", events.get(0));
+        assertEquals("3/3:true", events.get(2));
+    }
 }

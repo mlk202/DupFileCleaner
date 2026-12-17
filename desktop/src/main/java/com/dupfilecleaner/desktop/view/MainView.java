@@ -8,6 +8,7 @@ import com.dupfilecleaner.core.api.ScanReport;
 import com.dupfilecleaner.core.api.Session;
 import com.dupfilecleaner.core.clean.AppTrash;
 import com.dupfilecleaner.core.clean.CleanResult;
+import com.dupfilecleaner.core.clean.DeleteListener;
 import com.dupfilecleaner.core.clean.TrashStrategy;
 import com.dupfilecleaner.core.hash.HashStrategyFactory;
 import com.dupfilecleaner.core.keep.KeepStrategyFactory;
@@ -114,6 +115,10 @@ public class MainView {
     private final Button undoButton = new Button("Geri al");
     private final Button emptyButton = new Button("Çöp kutusunu boşalt");
     private final Label statusLabel = new Label();
+    // Silme sırasında görünen ilerleme göstergesi
+    private final ProgressBar deleteProgress = new ProgressBar(0);
+    private final Label deleteLabel = new Label();
+    private final VBox deleteBox = new VBox(6);
 
     private ScanResult lastResult;
     private boolean scanning;
@@ -386,9 +391,19 @@ public class MainView {
         statusLabel.getStyleClass().add("muted");
         statusLabel.setWrapText(true);
 
+        deleteLabel.getStyleClass().add("delete-label");
+        deleteProgress.setPrefWidth(360);
+        deleteProgress.getStyleClass().add("delete-progress");
+        deleteBox.getChildren().addAll(deleteLabel, deleteProgress);
+        showDeleteProgress(false);
+
+        VBox left = new VBox(4, deleteBox, statusLabel);
+        left.setAlignment(Pos.CENTER_LEFT);
+        HBox.setHgrow(left, Priority.SOMETIMES);
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox footer = new HBox(10, statusLabel, spacer, emptyButton, undoButton, cleanButton);
+        HBox footer = new HBox(10, left, spacer, emptyButton, undoButton, cleanButton);
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.getStyleClass().add("footer");
         return footer;
@@ -561,15 +576,22 @@ public class MainView {
         List<DuplicateGroup> groups = lastResult.getGroups();
 
         setFooterBusy(true);
-        statusLabel.setText("Kopyalar siliniyor...");
+        scanButton.setDisable(true);
+        statusLabel.setText("");
+        deleteProgress.setProgress(0);
+        deleteLabel.setText("Kopyalar siliniyor... 0 / " + entries.size());
+        showDeleteProgress(true);
+
         Task<CleanResult> task = new Task<>() {
             @Override
             protected CleanResult call() {
-                return cleaner.clean(groups, entries);
+                return cleaner.clean(groups, entries, new UiDeleteListener(byPath));
             }
         };
         task.setOnSucceeded(e -> {
             CleanResult result = task.getValue();
+            showDeleteProgress(false);
+            scanButton.setDisable(false);
             List<FileRow> batch = new ArrayList<>();
             for (String path : result.getMovedPaths()) {
                 FileRow row = byPath.get(path);
@@ -592,15 +614,84 @@ public class MainView {
             statusLabel.setText(text);
             trashSize = cleaner.getTrashSize();
             setFooterBusy(false);
+            showCleanSummary(result);
             sendReport(result);
         });
         task.setOnFailed(e -> {
+            showDeleteProgress(false);
+            scanButton.setDisable(false);
             setFooterBusy(false);
             showError("Temizleme hatası: " + task.getException().getMessage());
         });
         Thread t = new Thread(task, "clean");
         t.setDaemon(true);
         t.start();
+    }
+
+    /**
+     * OBSERVER: silme işlemi her dosyadan sonra haber verir; ilerleme çubuğu ve tablodaki
+     * satır anında güncellenir. Çok sayıda dosyada ekranı boğmamak için sayaç ve çubuk
+     * en fazla saniyede ~20 kez yenilenir.
+     */
+    private class UiDeleteListener implements DeleteListener {
+        private final Map<String, FileRow> byPath;
+        private long lastUpdate;
+
+        UiDeleteListener(Map<String, FileRow> byPath) {
+            this.byPath = byPath;
+        }
+
+        @Override
+        public void onFileDone(FileEntry file, boolean success, int done, int total) {
+            FileRow row = byPath.get(file.getPath());
+            long now = System.currentTimeMillis();
+            boolean refreshCounter = done == total || now - lastUpdate >= 50;
+            if (refreshCounter) lastUpdate = now;
+
+            Platform.runLater(() -> {
+                if (success && row != null) row.markTrashed();
+                if (refreshCounter) {
+                    deleteProgress.setProgress((double) done / total);
+                    deleteLabel.setText("Siliniyor: " + done + " / " + total + "   " + file.getFileName());
+                    table.refresh();
+                }
+            });
+        }
+    }
+
+    private void showDeleteProgress(boolean show) {
+        deleteBox.setVisible(show);
+        deleteBox.setManaged(show);
+        statusLabel.setVisible(!show);
+        statusLabel.setManaged(!show);
+    }
+
+    /** İşlem bitince kısa bir özet gösterir; silinemeyen dosya varsa nedenini yazar. */
+    private void showCleanSummary(CleanResult result) {
+        StringBuilder text = new StringBuilder();
+        text.append(result.getMovedCount()).append(" kopya ").append(trash.getDisplayName()).append("'na gönderildi.\n")
+            .append(Format.bytes(result.getMovedBytes())).append(" yer açıldı.");
+        if (!trash.supportsUndo() && result.getMovedCount() > 0) {
+            text.append("\n\nYanlışlıkla sildiğiniz bir dosya varsa ").append(trash.getDisplayName())
+                .append("'ndan geri yükleyebilirsiniz.");
+        }
+        Alert.AlertType type = Alert.AlertType.INFORMATION;
+        if (!result.getFailures().isEmpty()) {
+            type = Alert.AlertType.WARNING;
+            text.append("\n\n").append(result.getFailures().size()).append(" dosya silinemedi:");
+            int shown = 0;
+            for (String f : result.getFailures()) {
+                if (shown++ == 5) {
+                    text.append("\n... ve ").append(result.getFailures().size() - 5).append(" dosya daha");
+                    break;
+                }
+                text.append("\n• ").append(f);
+            }
+        }
+        Alert alert = new Alert(type, text.toString(), ButtonType.OK);
+        alert.setHeaderText(result.getMovedCount() > 0 ? "Temizlik tamamlandı" : "Hiçbir dosya silinemedi");
+        alert.initOwner(root.getScene().getWindow());
+        alert.showAndWait();
     }
 
     private void undo() {

@@ -4,6 +4,7 @@ import com.dupfilecleaner.core.clean.CleanResult;
 import com.dupfilecleaner.core.clean.Command;
 import com.dupfilecleaner.core.clean.CommandHistory;
 import com.dupfilecleaner.core.clean.DeleteCommand;
+import com.dupfilecleaner.core.clean.DeleteListener;
 import com.dupfilecleaner.core.clean.TrashStrategy;
 import com.dupfilecleaner.core.detect.DuplicateFinder;
 import com.dupfilecleaner.core.hash.HashStrategy;
@@ -83,6 +84,14 @@ public class DupFileCleaner {
      * en az bir dosya (tutulacak olan) her zaman yerinde bırakılır.
      */
     public CleanResult clean(List<DuplicateGroup> groups, Collection<FileEntry> selected) {
+        return clean(groups, selected, DeleteListener.NONE);
+    }
+
+    /**
+     * Seçilen kopyaları çöp kutusuna gönderir ve her dosyadan sonra listener'a haber verir
+     * (arayüzdeki ilerleme çubuğu için).
+     */
+    public CleanResult clean(List<DuplicateGroup> groups, Collection<FileEntry> selected, DeleteListener listener) {
         Set<FileEntry> selectedSet = new HashSet<FileEntry>(selected);
         List<FileEntry> toDelete = new ArrayList<FileEntry>();
 
@@ -102,7 +111,7 @@ public class DupFileCleaner {
             return new CleanResult(new ArrayList<String>(), 0, new ArrayList<String>());
         }
 
-        DeleteCommand command = new DeleteCommand(toDelete, trash);
+        DeleteCommand command = new DeleteCommand(toDelete, trash, listener);
         history.run(command);
         return new CleanResult(command.getMovedOriginalPaths(), command.getMovedBytes(), command.getFailures());
     }

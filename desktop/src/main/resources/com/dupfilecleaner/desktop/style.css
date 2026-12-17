@@ -104,3 +104,8 @@
 /* Liste */
 .list-view { -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #d8e0f0; }
 .list-cell:filled:selected { -fx-background-color: #e2eaff; -fx-text-fill: #10224a; }
+
+/* Silme ilerlemesi */
+.delete-label { -fx-font-weight: bold; -fx-text-fill: #10224a; }
+.delete-progress > .bar { -fx-background-color: #ffc21a; -fx-background-radius: 4; -fx-background-insets: 0; }
+.delete-progress > .track { -fx-background-color: #e3e8f2; -fx-background-radius: 4; }
