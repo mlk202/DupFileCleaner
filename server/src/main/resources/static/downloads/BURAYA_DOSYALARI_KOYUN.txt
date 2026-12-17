@@ -5,4 +5,4 @@ Bu klasöre koyduğunuz dosyalar sitede indirilebilir olur:
 
 Windows zip'i büyükse (GitHub tek dosyada 100 MB'a izin verir) dosyayı
 GitHub Releases'a yükleyip linkini Render'da DOWNLOAD_WINDOWS_URL olarak verin.
-Ayrıntılar: README.md -> "5. Uygulamaları siteye koymak"
+Ayrıntılar: docs/KURULUM.md -> "7. Uygulamaları paketleyip siteye koy"
