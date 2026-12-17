@@ -24,6 +24,7 @@ if exist dist rmdir /s /q dist
   --input desktop\build\jpackage-input ^
   --main-jar desktop-1.0.0.jar ^
   --main-class com.dupfilecleaner.desktop.Launcher ^
+  --icon desktop\src\main\resources\com\dupfilecleaner\desktop\icons\app.ico ^
   --java-options "-Dfile.encoding=UTF-8" ^
   --dest dist
 if errorlevel 1 goto :error

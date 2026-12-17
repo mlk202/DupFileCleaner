@@ -240,6 +240,9 @@ public class MainView {
 
         Label safety = new Label("Windows, Program Files, AppData gibi sistem klasörleri güvenlik için taranmaz.");
         safety.setWrapText(true);
+        // Uzun yazı "..." ile kesilmesin, alt satıra geçsin
+        safety.setMaxWidth(Double.MAX_VALUE);
+        safety.setMinHeight(Region.USE_PREF_SIZE);
         safety.getStyleClass().add("hint");
 
         VBox side = new VBox(8,

@@ -6,6 +6,7 @@ import com.dupfilecleaner.desktop.view.LoginView;
 import com.dupfilecleaner.desktop.view.MainView;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 /**
@@ -28,6 +29,11 @@ public class DesktopApp extends Application {
         this.config = AppConfig.load();
 
         stage.setTitle("DupFileCleaner");
+        // Pencere ve görev çubuğu simgesi: Java fincanı yerine kendi logomuz
+        for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
+            stage.getIcons().add(new Image(getClass().getResourceAsStream(
+                    "/com/dupfilecleaner/desktop/icons/icon-" + size + ".png")));
+        }
         stage.setMinWidth(980);
         stage.setMinHeight(640);
 
