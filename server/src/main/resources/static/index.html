@@ -187,11 +187,20 @@
 <script src="/js/api.js"></script>
 <script>
     // İndirme bağlantılarını sunucu ayarından al
+    // İndirme bağlantılarını sunucudan al; dosyası henüz yüklenmemiş olanlar "Yakında" görünür
     Api.request("GET", "/api/downloads").then(d => {
-        document.getElementById("dl-windows").href = d.windowsUrl;
-        document.getElementById("dl-mac").href = d.macUrl;
-        document.getElementById("dl-android").href = d.androidUrl;
-    }).catch(() => { /* varsayılan bağlantılar kalır */ });
+        [["dl-windows", d.windowsUrl], ["dl-mac", d.macUrl], ["dl-android", d.androidUrl]].forEach(([id, url]) => {
+            const btn = document.getElementById(id);
+            if (url) {
+                btn.href = url;
+            } else {
+                btn.removeAttribute("href");
+                btn.setAttribute("aria-disabled", "true");
+                btn.classList.add("btn-soon");
+                btn.lastChild.textContent = " Yakında";
+            }
+        });
+    }).catch(() => { /* sunucuya ulaşılamazsa varsayılan bağlantılar kalır */ });
 
     // Tarama panosu animasyonu: kopyalar silinirken sayaç 0'dan 23,8 MB'a çıkar
     (function () {

@@ -8,6 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
@@ -17,7 +18,9 @@ import java.util.Map;
  *   { "error": "açıklama" }
  * Böylece her controller'da try/catch yazmak gerekmez.
  */
-@RestControllerAdvice
+// Sadece API (RestController) hatalarını yakalar; olmayan bir sayfaya girilirse
+// JSON yerine static/error/404.html sayfası gösterilir.
+@RestControllerAdvice(annotations = RestController.class)
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);

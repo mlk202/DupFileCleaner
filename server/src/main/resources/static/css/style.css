@@ -76,6 +76,7 @@ a { color: inherit; }
 .btn-ghost:hover { background: var(--surface); border-color: var(--ink); }
 .btn-small { padding: 10px 16px; font-size: 14px; }
 .btn:disabled { opacity: .55; cursor: default; }
+.btn.btn-soon, .platform.primary .btn.btn-soon { background: transparent; border-color: currentColor; color: inherit; opacity: .6; cursor: default; pointer-events: none; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
 /* ==========================================================================
@@ -292,6 +293,12 @@ td strong { color: var(--keep-dark); }
 .empty { padding: 48px 24px; text-align: center; }
 .empty h3 { font-size: 22px; margin-bottom: 8px; }
 .empty p { color: var(--ink-soft); max-width: 30em; margin: 0 auto 20px; }
+
+/* ---------- 404 sayfası ---------- */
+.notfound { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 40px 20px; }
+.notfound h1 { font-size: clamp(64px, 10vw, 120px); font-weight: 800; color: var(--keep); }
+.notfound h2 { font-size: 28px; margin: 8px 0 12px; }
+.notfound p { color: var(--ink-soft); margin-bottom: 28px; }
 
 /* ==========================================================================
    Mobil
