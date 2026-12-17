@@ -1,0 +1,52 @@
+# GitHub'ın sunucularında otomatik derleme ve test.
+# main dalına her gönderimde: testler çalışır, Android APK derlenir ve release'e eklenir.
+name: Derle ve test et
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Testler (core, sunucu, masaüstü)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Testleri çalıştır ve masaüstü uygulamasını derle
+        run: ./gradlew test :desktop:compileJava --no-daemon
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: APK'yı adlandır
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk DupFileCleaner.apk
+      - name: APK'yı derleme çıktısı olarak sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: DupFileCleaner-apk
+          path: DupFileCleaner.apk
+      - name: APK'yı en son release'e ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --json tagName --jq .tagName)
+          gh release upload "$TAG" DupFileCleaner.apk --clobber
