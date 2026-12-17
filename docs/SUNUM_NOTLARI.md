@@ -36,7 +36,7 @@ Burada `docs/MIMARI.md` içindeki genel mimari diyagramını gösterin.
 1. Siteyi gösterin: ana sayfa, indirme butonları.
 2. Masaüstü uygulamasında **Taramayı başlat**. İlerleme çubuğunun aşamaları gösterdiğine dikkat çekin
    ("Boyutlar karşılaştırılıyor", "Dosya başlangıçları karşılaştırılıyor"...).
-3. Sonuç: **5 grup, 7 kopya, yaklaşık 26 MB**. Tabloda yeşil "Kalacak" ve turuncu "Kopya" satırlarını gösterin.
+3. Sonuç: **5 grup, 7 kopya, yaklaşık 26 MB**. Tabloda mavi "Kalacak" ve sarı-kahve "Kopya" yazılarını gösterin. Renkler her yerde aynı anlamda: mavi = kalan orijinal, sarı = kopya (logodaki mavi "D" ve sarı kopyası da bunu anlatıyor).
 4. "Hangi dosya kalsın?" seçeneğini değiştirip tekrar tarayın, kalan dosyanın değiştiğini gösterin (Strategy deseni).
 5. **Seçilenleri sil** deyin, onay penceresini okuyun.
 6. Windows Geri Dönüşüm Kutusu'nu açıp dosyaların orada olduğunu gösterin.

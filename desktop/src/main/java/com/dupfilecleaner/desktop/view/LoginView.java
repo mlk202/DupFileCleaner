@@ -7,6 +7,7 @@ import com.dupfilecleaner.desktop.util.AppConfig;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
@@ -47,8 +48,7 @@ public class LoginView {
     }
 
     private void build() {
-        Label logo = new Label("⧉");
-        logo.getStyleClass().add("logo-big");
+        Node logo = Logo.create(52);
         Label title = new Label("DupFileCleaner");
         title.getStyleClass().add("login-title");
         Label subtitle = new Label("Sitedeki hesabınla giriş yap. Temizlik sonuçların panelinde görünecek.");

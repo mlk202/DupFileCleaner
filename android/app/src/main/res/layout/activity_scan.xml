@@ -97,7 +97,8 @@
             android:id="@+id/cleanButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:backgroundTint="@color/ink"
+            android:backgroundTint="@color/yellow"
+            android:textColor="@color/ink"
             android:text="Seçilenleri temizle" />
 
         <LinearLayout

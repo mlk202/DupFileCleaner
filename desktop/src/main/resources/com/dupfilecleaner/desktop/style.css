@@ -1,16 +1,17 @@
 /* DupFileCleaner masaüstü uygulaması - JavaFX CSS */
 .root {
+    /* Renkler sitedekiyle aynı: mavi = kalan orijinal / ana renk, sarı = kopya */
     -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #f6f8fb;
-    -ink: #0f1b2d;
-    -accent: #0fa37f;
+    -fx-background-color: #f3f6fc;
+    -ink: #10224a;
+    -accent: #2f6bff;
 }
 
-.label { -fx-text-fill: #0f1b2d; }
-.muted { -fx-text-fill: #6b7a90; }
-.hint { -fx-text-fill: #6b7a90; -fx-font-size: 12px; }
-.error { -fx-text-fill: #d64545; }
+.label { -fx-text-fill: #10224a; }
+.muted { -fx-text-fill: #6b7799; }
+.hint { -fx-text-fill: #6b7799; -fx-font-size: 12px; }
+.error { -fx-text-fill: #c42b3c; }
 
 /* Butonlar */
 .button {
@@ -20,28 +21,21 @@
     -fx-background-radius: 8;
     -fx-padding: 7 14;
     -fx-cursor: hand;
-    -fx-text-fill: #0f1b2d;
+    -fx-text-fill: #10224a;
 }
 .button:hover { -fx-background-color: #eef2f7; }
-.button.primary { -fx-background-color: #0fa37f; -fx-border-color: #0fa37f; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 16; }
-.button.primary:hover { -fx-background-color: #0b7d61; }
-.button.danger { -fx-background-color: #0f1b2d; -fx-border-color: #0f1b2d; -fx-text-fill: white; -fx-font-weight: bold; }
-.button.danger:hover { -fx-background-color: #24344f; }
+.button.primary { -fx-background-color: #2f6bff; -fx-border-color: #2f6bff; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 16; }
+.button.primary:hover { -fx-background-color: #1f4fd6; }
+.button.danger { -fx-background-color: #ffc21a; -fx-border-color: #ffc21a; -fx-text-fill: #10224a; -fx-font-weight: bold; }
+.button.danger:hover { -fx-background-color: #ffd34f; }
 .button:disabled { -fx-opacity: 0.5; }
 
 /* Giriş ekranı */
-.login-root { -fx-background-color: #0f1b2d; }
+.login-root { -fx-background-color: #10224a; }
 .card {
     -fx-background-color: white;
     -fx-background-radius: 14;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 24, 0, 0, 6);
-}
-.logo-big {
-    -fx-background-color: #0fa37f;
-    -fx-text-fill: white;
-    -fx-font-size: 22px;
-    -fx-padding: 6 12;
-    -fx-background-radius: 10;
 }
 .login-title { -fx-font-size: 24px; -fx-font-weight: bold; }
 .text-field, .password-field, .combo-box {
@@ -53,18 +47,18 @@
 }
 
 /* Ana ekran */
-.header { -fx-background-color: #0f1b2d; -fx-padding: 12 20; }
+.header { -fx-background-color: #10224a; -fx-padding: 12 20; }
 .brand { -fx-text-fill: white; -fx-font-size: 17px; -fx-font-weight: bold; }
-.header-text { -fx-text-fill: #cfd8e6; }
-.header-button { -fx-background-color: transparent; -fx-border-color: #3a4a66; -fx-text-fill: white; }
-.header-button:hover { -fx-background-color: #1f2e47; }
+.header-text { -fx-text-fill: #c5cfe8; }
+.header-button { -fx-background-color: transparent; -fx-border-color: #3a4d80; -fx-text-fill: white; }
+.header-button:hover { -fx-background-color: #1c3268; }
 
 .sidebar { -fx-background-color: white; -fx-border-color: transparent #e3e8ef transparent transparent; }
 .section { -fx-font-weight: bold; -fx-padding: 8 0 0 0; }
 .phase { -fx-font-weight: bold; }
 .summary { -fx-font-size: 16px; -fx-font-weight: bold; }
 
-.progress-bar > .bar { -fx-background-color: #0fa37f; -fx-background-radius: 4; -fx-background-insets: 0; }
+.progress-bar > .bar { -fx-background-color: #2f6bff; -fx-background-radius: 4; -fx-background-insets: 0; }
 .progress-bar > .track { -fx-background-color: #e3e8ef; -fx-background-radius: 4; }
 
 .footer { -fx-background-color: white; -fx-border-color: #e3e8ef transparent transparent transparent; -fx-padding: 12 20; }
@@ -74,8 +68,8 @@
 .table-row-cell.group-odd { -fx-background-color: white; }
 .table-row-cell.group-even { -fx-background-color: #f3f6fa; }
 .table-row-cell.row-trashed .text { -fx-strikethrough: true; -fx-fill: #8a97ab; }
-.table-row-cell:selected { -fx-background-color: #d9f2ea; }
-.table-row-cell:selected .text { -fx-fill: #0f1b2d; }
-.table-cell.status-keep { -fx-text-fill: #0b7d61; -fx-font-weight: bold; }
-.table-cell.status-copy { -fx-text-fill: #b4541a; }
-.table-cell.status-trashed { -fx-text-fill: #6b7a90; -fx-font-style: italic; }
+.table-row-cell:selected { -fx-background-color: #e2eaff; }
+.table-row-cell:selected .text { -fx-fill: #10224a; }
+.table-cell.status-keep { -fx-text-fill: #1f4fd6; -fx-font-weight: bold; }
+.table-cell.status-copy { -fx-text-fill: #8a5d00; }
+.table-cell.status-trashed { -fx-text-fill: #6b7799; -fx-font-style: italic; }

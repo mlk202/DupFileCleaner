@@ -154,8 +154,10 @@ public class MainView {
     }
 
     private Parent buildHeader() {
-        Label brand = new Label("⧉  DupFileCleaner");
-        brand.getStyleClass().add("brand");
+        Label brandName = new Label("DupFileCleaner");
+        brandName.getStyleClass().add("brand");
+        HBox brand = new HBox(10, Logo.create(28), brandName);
+        brand.setAlignment(Pos.CENTER_LEFT);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);

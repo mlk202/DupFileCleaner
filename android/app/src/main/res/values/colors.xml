@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Renkler sitedekiyle aynı: mavi = kalan orijinal / ana renk, sarı = kopya -->
 <resources>
-    <color name="ink">#0F1B2D</color>
-    <color name="ink_light">#33415C</color>
-    <color name="muted">#6B7A90</color>
-    <color name="accent">#0FA37F</color>
-    <color name="accent_dark">#0B7D61</color>
-    <color name="accent_soft">#E3F6F0</color>
-    <color name="bg">#F6F8FB</color>
-    <color name="line">#E3E8EF</color>
-    <color name="copy">#B4541A</color>
+    <color name="ink">#10224A</color>
+    <color name="ink_light">#45537A</color>
+    <color name="muted">#6B7799</color>
+    <color name="accent">#2F6BFF</color>
+    <color name="accent_dark">#1F4FD6</color>
+    <color name="accent_soft">#E2EAFF</color>
+    <color name="yellow">#FFC21A</color>
+    <color name="bg">#F3F6FC</color>
+    <color name="line">#D8E0F0</color>
+    <color name="copy">#8A5D00</color>
     <color name="white">#FFFFFF</color>
 </resources>
