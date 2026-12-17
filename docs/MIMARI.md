@@ -1,0 +1,337 @@
+# DupFileCleaner: Mimari ve Tasarım
+
+Bu döküman sistemin nasıl tasarlandığını, hangi tasarım desenlerinin nerede ve neden kullanıldığını anlatır.
+Diyagramlar [Mermaid](https://mermaid.js.org) ile yazıldı; GitHub'da otomatik olarak çizilir.
+
+## 1. Genel mimari
+
+Sistem üç katmandan oluşur: **istemciler** (masaüstü, Android, tarayıcı), **sunucu** (Spring Boot) ve **veritabanı**.
+Masaüstü ve Android istemcileri iş mantığını kendileri yazmaz; ikisi de aynı **core** modülünü kullanır.
+
+```mermaid
+flowchart TB
+    subgraph Istemciler["İstemciler (kullanıcının cihazı)"]
+        D["Masaüstü uygulaması<br/>JavaFX"]
+        A["Android uygulaması"]
+        W["Web sitesi<br/>HTML / CSS / JS"]
+    end
+    C["core modülü<br/>tarama, kopya bulma, silme"]
+    D --> C
+    A --> C
+
+    subgraph Sunucu["Sunucu (Render üzerinde)"]
+        CT["Controller katmanı<br/>REST API"]
+        SV["Service katmanı<br/>iş kuralları"]
+        RP["Repository katmanı<br/>Spring Data JPA"]
+        CT --> SV --> RP
+    end
+    DB[("PostgreSQL")]
+    RP --> DB
+
+    D -- "HTTPS + JSON<br/>(sadece sayılar)" --> CT
+    A -- "HTTPS + JSON" --> CT
+    W -- "fetch()" --> CT
+```
+
+**Önemli tasarım kararı: dosyalar cihazdan çıkmaz.** Tarama ve silme tamamen kullanıcının cihazında yapılır.
+Sunucuya yalnızca özet sayılar gönderilir (kaç dosya tarandı, kaç kopya silindi, ne kadar yer açıldı).
+Bu hem gizliliği korur hem de yüzlerce GB'lık dosyayı internete yüklemek gibi imkansız bir işi ortadan kaldırır.
+
+**Neden bir web sitesi tek başına yetmiyor?** Tarayıcılar, güvenlik nedeniyle sitelerin kullanıcının
+diskini taramasına ve dosya silmesine izin vermez. Bu yüzden asıl işi kurulan uygulamalar yapar;
+site ise hesap, indirme ve istatistik paneli için kullanılır. CCleaner ve Dropbox gibi ürünler de aynı modeli kullanır.
+
+## 2. Modüller
+
+| Modül | Bağımlılık | Sorumluluk |
+|---|---|---|
+| `core` | Yok (sadece Java standart kütüphanesi) | Tarama, kopya bulma, tutulacak dosyayı seçme, silme, geri alma, API istemcisi |
+| `desktop` | `core`, JavaFX | Masaüstü arayüzü, Windows Geri Dönüşüm Kutusu entegrasyonu |
+| `android/app` | `core`, AndroidX | Android arayüzü, depolama izinleri |
+| `server` | Spring Boot (core'a bağlı değil) | Kullanıcılar, oturumlar, raporlar, web sayfaları |
+
+`core` hiçbir dış kütüphaneye bağlı olmadığı ve Java 8 API'leriyle sınırlı kaldığı için
+hem masaüstünde hem Android'de değişiklik yapılmadan çalışır.
+Sunucu core'a bağlı değildir; istemcilerle sadece REST API (JSON) üzerinden konuşur.
+
+## 3. Core modülü sınıf diyagramı
+
+```mermaid
+classDiagram
+    direction LR
+
+    class DupFileCleaner {
+        <<Facade>>
+        -TrashStrategy trash
+        -CommandHistory history
+        +scan(options, hash, keep, listener) ScanResult
+        +clean(groups, selected) CleanResult
+        +cancel()
+        +canUndo() boolean
+        +undoLast() Command
+        +emptyTrash() long
+    }
+
+    class FileScanner {
+        +collect() List~FileEntry~
+    }
+
+    class DuplicateFinder {
+        -DuplicateFilterStep chain
+        +find(files, listener, cancelled) List~DuplicateGroup~
+    }
+
+    class DuplicateFilterStep {
+        <<abstract>>
+        -DuplicateFilterStep next
+        +then(next) DuplicateFilterStep
+        +process(groups) List~CandidateGroup~
+        #keyOf(file) String*
+    }
+    class SizeFilterStep
+    class PartialHashFilterStep
+    class FullHashFilterStep
+    DuplicateFilterStep <|-- SizeFilterStep
+    DuplicateFilterStep <|-- PartialHashFilterStep
+    DuplicateFilterStep <|-- FullHashFilterStep
+    DuplicateFilterStep --> DuplicateFilterStep : next
+
+    class HashStrategy {
+        <<interface>>
+        +hash(file, maxBytes) String
+    }
+    class Sha256HashStrategy
+    class Md5HashStrategy
+    HashStrategy <|.. Sha256HashStrategy
+    HashStrategy <|.. Md5HashStrategy
+    PartialHashFilterStep --> HashStrategy
+    FullHashFilterStep --> HashStrategy
+
+    class KeepStrategy {
+        <<interface>>
+        +chooseKeep(files) FileEntry
+    }
+    KeepStrategy <|.. KeepOldestStrategy
+    KeepStrategy <|.. KeepNewestStrategy
+    KeepStrategy <|.. KeepShortestPathStrategy
+
+    class TrashStrategy {
+        <<interface>>
+        +moveToTrash(file) Path
+        +supportsUndo() boolean
+        +restore(trashed, original)
+        +empty() long
+    }
+    class AppTrash
+    class RecycleBinTrash {
+        desktop modülünde
+    }
+    TrashStrategy <|.. AppTrash
+    TrashStrategy <|.. RecycleBinTrash
+
+    class Command {
+        <<interface>>
+        +execute()
+        +canUndo() boolean
+        +undo()
+    }
+    class DeleteCommand
+    Command <|.. DeleteCommand
+    DeleteCommand --> TrashStrategy
+    CommandHistory o-- Command
+
+    class ScanListener {
+        <<interface Observer>>
+        +onPhaseChanged(phase)
+        +onProgress(done, total)
+    }
+
+    DupFileCleaner --> FileScanner
+    DupFileCleaner --> DuplicateFinder
+    DupFileCleaner --> CommandHistory
+    DupFileCleaner --> TrashStrategy
+    DupFileCleaner ..> KeepStrategy
+    DupFileCleaner ..> ScanListener
+    DuplicateFinder --> DuplicateFilterStep
+```
+
+## 4. Kopya bulma algoritması
+
+Her dosyayı tamamen okuyup karşılaştırmak, büyük bir diskte saatler sürer. Bu yüzden dosyalar,
+her biri bir öncekinden **daha pahalı ama daha kesin** olan adımlarla elenir:
+
+| Adım | Sınıf | Maliyet | Mantık |
+|---|---|---|---|
+| 1 | `FileScanner` | Çok düşük | Klasörler dolaşılır; sistem klasörleri, gizli dosyalar ve kısayollar atlanır |
+| 2 | `SizeFilterStep` | Sıfır (disk okunmaz) | Boyutu farklı iki dosya kesinlikle farklıdır |
+| 3 | `PartialHashFilterStep` | Düşük (64 KB okunur) | Başlangıcı farklı iki dosya farklıdır |
+| 4 | `FullHashFilterStep` | Yüksek (tüm dosya okunur) | SHA-256 parmak izi aynıysa dosyalar birebir aynıdır |
+
+Her adımdan sonra grubunda tek kalan dosya elenir (kopyası yoksa kopya değildir).
+Sonuç olarak tamamen okunan dosya sayısı genellikle toplamın %1'inden azdır.
+64 KB'tan küçük dosyalar 3. adımda zaten tamamen okunduğu için 4. adımda tekrar okunmaz.
+
+**Hash çakışması:** İki farklı dosyanın aynı SHA-256 değerini üretme ihtimali pratikte sıfırdır
+(2^256 olasılık). Git ve Bitcoin gibi sistemler de bu varsayıma dayanır.
+
+## 5. Bir tarama ve temizlik akışı (sıralama diyagramı)
+
+```mermaid
+sequenceDiagram
+    actor K as Kullanıcı
+    participant UI as MainView (JavaFX)
+    participant F as DupFileCleaner (Facade)
+    participant Ch as Eleme zinciri
+    participant T as TrashStrategy
+    participant API as ApiClient
+    participant S as Sunucu
+
+    K->>UI: "Taramayı başlat"
+    UI->>F: scan(options, SHA-256, KeepOldest, listener)
+    activate F
+    F->>Ch: process(tüm dosyalar)
+    loop her adımda
+        Ch-->>UI: onProgress(done, total)  [Observer]
+    end
+    Ch-->>F: kopya grupları
+    F->>F: her grupta KeepStrategy.chooseKeep()
+    F-->>UI: ScanResult
+    deactivate F
+    UI-->>K: kopyalar tabloda, silinecekler işaretli
+
+    K->>UI: "Seçilenleri sil" + onay
+    UI->>F: clean(groups, selected)
+    F->>F: her gruptan en az 1 dosya bırak
+    F->>T: moveToTrash(dosya)  [DeleteCommand içinde]
+    F-->>UI: CleanResult
+    UI->>API: sendReport(sayılar)
+    API->>S: POST /api/reports (Bearer token)
+    S-->>API: 201 Created
+    Note over S: Panel 10 sn içinde yeni sonucu gösterir
+```
+
+## 6. Tasarım desenleri
+
+| Desen | Nerede | Neden kullanıldı |
+|---|---|---|
+| **Facade** | `core/DupFileCleaner` | Arayüzler 15+ sınıfın ayrıntısını bilmeden tek bir sınıfla çalışır. Masaüstü ve Android kodu kısa ve aynı kalır. |
+| **Chain of Responsibility** | `core/detect/DuplicateFilterStep` ve alt sınıfları | Kopya bulma adımları birbirine zincirlenir; her adım işini yapıp sonucu sonrakine iletir. Yeni bir adım eklemek (ör. "dosya türüne göre") zinciri bozmaz. |
+| **Template Method** | `DuplicateFilterStep.process()` | Gruplama, eleme ve ilerleme bildirme kodu ortak; alt sınıflar sadece `keyOf()` metodunu yazar. |
+| **Strategy** | `HashStrategy` (SHA-256 / MD5) | Karşılaştırma algoritması çalışma anında seçilir. |
+| **Strategy** | `KeepStrategy` (en eski / en yeni / en kısa yol) | Hangi kopyanın kalacağı kuralı kullanıcıya bırakılır, kod değişmez. |
+| **Strategy** | `TrashStrategy` (`AppTrash` / `RecycleBinTrash`) | Silinen dosyanın gideceği yer platforma göre değişir: Windows'ta Geri Dönüşüm Kutusu, Android'de uygulama çöp kutusu. |
+| **Factory** | `HashStrategyFactory`, `KeepStrategyFactory` | Arayüz sadece ismi verir ("SHA-256"); doğru nesneyi fabrika üretir. |
+| **Command** | `DeleteCommand`, `CommandHistory` | Silme işlemi nesne olarak saklanır; çöp kutusu destekliyorsa "Geri al" ile tersine çevrilir. |
+| **Observer** | `ScanListener` | Core ilerlemeyi bildirir, arayüz dinler. Core, JavaFX veya Android hakkında hiçbir şey bilmez. |
+| **Builder** | `ScanOptions.builder()` | Çok sayıda isteğe bağlı ayar okunaklı biçimde kurulur ve geçersiz ayar (klasör yok) baştan engellenir. |
+| **Adapter** | Android `FileAdapter` | Dosya listesini RecyclerView'ın beklediği arayüze uyarlar. |
+| **Repository** | `server/repository/*` | Veritabanı erişimi soyutlanır; SQL yazılmaz. H2'den PostgreSQL'e geçmek kod değiştirmez. |
+| **DTO** | `server/dto/*` | Veritabanı nesneleri (şifre hash'i gibi) doğrudan dışarı verilmez. |
+| **Dependency Injection** | Tüm Spring servisleri | Bağımlılıklar kurucu (constructor) ile verilir; sınıflar test edilebilir kalır. |
+
+## 7. SOLID prensipleri
+
+- **S: Tek sorumluluk.** `FileScanner` sadece dosya listeler, `DuplicateFinder` sadece kopya bulur, `DeleteCommand` sadece siler.
+  Sunucuda Controller istek alır, Service karar verir, Repository veriye erişir.
+- **O: Genişlemeye açık, değişikliğe kapalı.** Masaüstüne Geri Dönüşüm Kutusu desteği eklerken core'da
+  tek satır değiştirmedik: `RecycleBinTrash` sınıfı `TrashStrategy`'yi uyguladı ve masaüstü modülüne eklendi.
+- **L: Yerine geçebilme.** `AppTrash` ve `RecycleBinTrash` birbirinin yerine kullanılabilir; `DeleteCommand` farkı bilmez.
+  Geri almayı desteklemeyen çöp kutusu bunu `supportsUndo()` ile açıkça bildirir.
+- **I: Arayüz ayrımı.** `ScanListener` sadece iki metod içerir; arayüzler sadece ihtiyaç duydukları bildirimi alır.
+- **D: Bağımlılığın tersine çevrilmesi.** `DupFileCleaner` somut sınıflara değil arayüzlere (`TrashStrategy`,
+  `HashStrategy`, `KeepStrategy`, `ScanListener`) bağlıdır. Somut sınıfı dışarıdaki uygulama seçer.
+
+## 8. Sunucu tasarımı
+
+### Katmanlar
+
+```mermaid
+flowchart LR
+    R["HTTP isteği"] --> I["AuthInterceptor<br/>token kontrolü"]
+    I --> C["Controller<br/>AuthController, ReportController"]
+    C --> S["Service<br/>AuthService, ReportService"]
+    S --> Rp["Repository<br/>UserRepository, ..."]
+    Rp --> DB[("Veritabanı")]
+    C -. hata .-> E["GlobalExceptionHandler<br/>{ error: mesaj }"]
+```
+
+### Veritabanı (ER diyagramı)
+
+```mermaid
+erDiagram
+    APP_USER ||--o{ AUTH_TOKEN : "oturumları"
+    APP_USER ||--o{ SCAN_REPORT : "raporları"
+    APP_USER {
+        long id PK
+        string username UK
+        string password_hash "BCrypt"
+        datetime created_at
+    }
+    AUTH_TOKEN {
+        string token PK "64 karakter rastgele"
+        long user_id FK
+        datetime created_at
+    }
+    SCAN_REPORT {
+        long id PK
+        long user_id FK
+        string device_name
+        string platform "WINDOWS, ANDROID..."
+        int scanned_files
+        int duplicate_groups
+        int duplicate_files
+        int deleted_files
+        long freed_bytes
+        long duration_ms
+        datetime created_at
+    }
+```
+
+### REST API
+
+| Metod | Adres | Oturum | Açıklama |
+|---|---|---|---|
+| POST | `/api/auth/register` | Hayır | Kayıt; token döner |
+| POST | `/api/auth/login` | Hayır | Giriş; token döner |
+| POST | `/api/auth/logout` | Evet | Token'ı geçersiz kılar |
+| GET | `/api/me` | Evet | Giriş yapan kullanıcı |
+| POST | `/api/reports` | Evet | Uygulamadan temizlik raporu |
+| GET | `/api/reports` | Evet | Rapor geçmişi |
+| GET | `/api/stats` | Evet | Toplamlar ve cihaz bazında özet |
+| GET | `/api/downloads` | Hayır | İndirme bağlantıları |
+| GET | `/api/health` | Hayır | Sunucu ayakta mı (Render kullanır) |
+
+Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifre hatalı"}`.
+
+### Güvenlik
+
+- Şifreler **BCrypt** ile tuzlanarak hash'lenir; veritabanı çalınsa bile şifreler okunamaz.
+- Oturum anahtarı `SecureRandom` ile üretilen 256 bitlik rastgele değerdir.
+- Korumalı adreslere token olmadan gelen istekler `AuthInterceptor` tarafından 401 ile reddedilir.
+- Girdi doğrulama `@Valid` anotasyonlarıyla yapılır (kullanıcı adı uzunluğu, negatif sayı vb.).
+- Panelde kullanıcıdan gelen metinler (cihaz adı) HTML'e yazılmadan önce kaçışlanır (XSS önlemi).
+
+## 9. Uygulamalardaki güvenlik kuralları
+
+1. Sistem klasörleri (Windows, Program Files, AppData, Android/data...) taranmaz.
+2. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
+3. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
+4. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
+5. C: dışındaki sürücülerde (USB bellek gibi) Windows çöp kutusu olmayabileceği için kullanıcı ayrıca uyarılır.
+6. Arayüz donmasın diye tarama, silme ve ağ istekleri arka plan thread'lerinde yapılır.
+
+## 10. Testler
+
+| Test | Ne doğrulanıyor |
+|---|---|
+| `findsExactDuplicatesOnly` | Sadece son byte'ı farklı olan dosya kopya sayılmıyor; gruplar ve boyutlar doğru |
+| `keepStrategiesChooseCorrectFile` | Üç tutma stratejisi doğru dosyayı seçiyor |
+| `cleanMovesToTrashAndUndoRestores` | Silinen dosya çöpe gidiyor, "Geri al" ile geri geliyor |
+| `neverRemovesAllCopiesOfAFile` | Hepsi seçilse bile bir dosya kalıyor |
+| `skipsSystemAndHiddenFolders` | Windows, node_modules, gizli klasörler taranmıyor |
+| `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
+| `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
+| `UnitTests` | Bilinen SHA-256/MD5 değerleri, fabrikalar, JSON, biçimlendirme |
+| `ApiFlowTest` (sunucu) | Kayıt, rapor gönderme, istatistik; token'sız erişimin ve hatalı şifrenin reddi; girdi doğrulama |
+
+Çalıştırmak için: `gradlew.bat test`

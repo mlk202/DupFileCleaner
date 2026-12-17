@@ -1,0 +1,22 @@
+// DupFileCleaner - ana proje
+// core    : ortak iş mantığı (tarama, kopya bulma, karantina)  -> masaüstü + Android kullanır
+// server  : Spring Boot web sitesi + REST API                  -> internette yayında
+// desktop : JavaFX masaüstü uygulaması                         -> Windows/Mac/Linux
+// (Android uygulaması ayrı bir Gradle projesi: android/ klasörü, Android Studio ile açılır)
+
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'dupfilecleaner'
+
+include 'core', 'server', 'desktop'

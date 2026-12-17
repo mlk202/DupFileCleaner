@@ -1,0 +1,9 @@
+# Windows komut dosyaları her zaman CRLF satır sonuyla çalışmalı
+*.bat text eol=crlf
+# Unix scriptleri LF
+gradlew text eol=lf
+*.sh text eol=lf
+# İkili dosyalar
+*.jar binary
+*.apk binary
+*.zip binary

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DupFileCleaner: kopya dosyaları bul ve temizle</title>
+    <meta name="description" content="Bilgisayarındaki ve telefonundaki kopya dosyaları içeriğe bakarak bulur, güvenle temizler.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="wrap">
+        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>DupFileCleaner</a>
+        <nav class="nav" id="nav-links" aria-label="Ana menü"></nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="wrap">
+            <div>
+                <h1>Aynı dosya üç kez mi duruyor? Birini tut, gerisini sil.</h1>
+                <p class="hero-lead">
+                    İki kez indirilen videolar, yedek klasörlerde unutulan belgeler, adı değişmiş aynı fotoğraflar...
+                    DupFileCleaner dosyaların adına değil içeriğine bakar ve gerçekten aynı olanları bulur.
+                </p>
+                <div class="hero-actions">
+                    <a href="#indir" class="btn">Uygulamayı indir</a>
+                    <a href="/register.html" class="btn btn-ghost">Hesap oluştur</a>
+                </div>
+                <p class="hero-note">Ücretsiz. Windows ve Android için. Dosyaların cihazından hiç çıkmaz.</p>
+            </div>
+
+            <!-- Canlı tarama panosu: tarama çizgisi geçer, kopyalar işaretlenir ve silinir -->
+            <div class="board" id="board" role="img"
+                 aria-label="Örnek tarama: 12 dosyadan 5'i kopya olarak bulunup siliniyor, 23,8 MB yer açılıyor">
+                <div class="board-head">
+                    <span class="board-path">C:\Kullanıcılar\Ayşe</span>
+                    <span class="board-freed"><span id="freed">0,0 MB</span><small>açıldı</small></span>
+                </div>
+                <div class="tiles">
+                    <div class="tile keep" style="--c:#7c83ff"><span class="tile-tag">kalacak</span><span class="tile-icon"></span><div><div class="tile-name">tatil.jpg</div><div class="tile-size">3,4 MB</div></div></div>
+                    <div class="tile" style="--c:#ff8a4c"><span class="tile-icon"></span><div><div class="tile-name">sunum.pptx</div><div class="tile-size">8,1 MB</div></div></div>
+                    <div class="tile dup" style="--c:#7c83ff"><span class="tile-tag">kopya</span><span class="tile-icon"></span><div><div class="tile-name">tatil (1).jpg</div><div class="tile-size">3,4 MB</div></div></div>
+                    <div class="tile keep" style="--c:#4f8cff"><span class="tile-tag">kalacak</span><span class="tile-icon"></span><div><div class="tile-name">odev.docx</div><div class="tile-size">180 KB</div></div></div>
+                    <div class="tile keep" style="--c:#b36bff"><span class="tile-tag">kalacak</span><span class="tile-icon"></span><div><div class="tile-name">sarki.mp3</div><div class="tile-size">5,1 MB</div></div></div>
+                    <div class="tile dup" style="--c:#ffb020"><span class="tile-tag">kopya</span><span class="tile-icon"></span><div><div class="tile-name">kurulum (2).zip</div><div class="tile-size">11,7 MB</div></div></div>
+                    <div class="tile" style="--c:#7c83ff"><span class="tile-icon"></span><div><div class="tile-name">manzara.jpg</div><div class="tile-size">2,7 MB</div></div></div>
+                    <div class="tile dup" style="--c:#4f8cff"><span class="tile-tag">kopya</span><span class="tile-icon"></span><div><div class="tile-name">odev_son_hali.docx</div><div class="tile-size">180 KB</div></div></div>
+                    <div class="tile keep" style="--c:#ffb020"><span class="tile-tag">kalacak</span><span class="tile-icon"></span><div><div class="tile-name">kurulum.zip</div><div class="tile-size">11,7 MB</div></div></div>
+                    <div class="tile dup" style="--c:#7c83ff"><span class="tile-tag">kopya</span><span class="tile-icon"></span><div><div class="tile-name">IMG_2041.jpg</div><div class="tile-size">3,4 MB</div></div></div>
+                    <div class="tile" style="--c:#8d93c9"><span class="tile-icon"></span><div><div class="tile-name">notlar.txt</div><div class="tile-size">4 KB</div></div></div>
+                    <div class="tile dup" style="--c:#b36bff"><span class="tile-tag">kopya</span><span class="tile-icon"></span><div><div class="tile-name">sarki kopya.mp3</div><div class="tile-size">5,1 MB</div></div></div>
+                </div>
+                <div class="scanline" aria-hidden="true"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="download" id="indir" aria-label="İndir">
+        <div class="wrap download-grid">
+            <div class="platform primary">
+                <h2>Bilgisayar için</h2>
+                <p>Tüm bilgisayarı ya da seçtiğin klasörleri tarar. Silinenler Windows Geri Dönüşüm Kutusu'na gider,
+                    yanlışlıkla sildiğini oradan geri yükleyebilirsin.</p>
+                <a class="btn" id="dl-windows" href="/downloads/DupFileCleaner-Windows.zip">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+                    Windows için indir
+                </a>
+                <span class="platform-note">Zip'i aç, DupFileCleaner.exe'yi çalıştır. Java kurmana gerek yok.</span>
+            </div>
+            <div class="platform">
+                <h2>Telefon için</h2>
+                <p>Telefonundaki kopya fotoğraf, video ve belgeleri bulur. Silinenler uygulamanın çöp kutusuna gider,
+                    tek dokunuşla geri alınabilir.</p>
+                <a class="btn" id="dl-android" href="/downloads/DupFileCleaner.apk">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18a1 1 0 0 0 1 1h1v3h2v-3h4v3h2v-3h1a1 1 0 0 0 1-1V8H6zm-2.5-10A1.5 1.5 0 0 0 2 9.5v6a1.5 1.5 0 0 0 3 0v-6A1.5 1.5 0 0 0 3.5 8m17 0A1.5 1.5 0 0 0 19 9.5v6a1.5 1.5 0 0 0 3 0v-6A1.5 1.5 0 0 0 20.5 8M15.5 2.2l1.3-1.3-.7-.7-1.5 1.5A5.9 5.9 0 0 0 12 1c-.9 0-1.8.2-2.6.6L7.9.2l-.7.7 1.3 1.3A5.97 5.97 0 0 0 6 7h12a5.97 5.97 0 0 0-2.5-4.8M10 5H9V4h1zm5 0h-1V4h1z"/></svg>
+                    Android için indir
+                </a>
+                <span class="platform-note">Kurarken "bilinmeyen kaynaklara izin ver" demen gerekebilir.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="nasil">
+        <div class="wrap">
+            <div class="section-head">
+                <h2 id="nasil">Kopyaları nasıl buluyor?</h2>
+                <p>Her dosyayı baştan sona okumak saatler sürerdi. DupFileCleaner dosyaları üç adımda eler;
+                    pahalı adıma sadece gerçekten şüpheli olanlar kalır.</p>
+            </div>
+
+            <div class="funnel">
+                <div class="funnel-row">
+                    <span class="funnel-step">1</span>
+                    <div class="funnel-bar" style="--w:100%">
+                        <div><h3>Tüm dosyalar listelenir</h3><p>Sistem klasörleri ve gizli dosyalar atlanır.</p></div>
+                        <span class="funnel-count">184.302</span>
+                    </div>
+                </div>
+                <div class="funnel-row">
+                    <span class="funnel-step">2</span>
+                    <div class="funnel-bar" style="--w:82%">
+                        <div><h3>Boyutlar karşılaştırılır</h3><p>Boyutu farklı iki dosya asla aynı olamaz.</p></div>
+                        <span class="funnel-count">9.840</span>
+                    </div>
+                </div>
+                <div class="funnel-row">
+                    <span class="funnel-step">3</span>
+                    <div class="funnel-bar" style="--w:64%">
+                        <div><h3>İlk 64 KB okunur</h3><p>Başı farklıysa dosya farklıdır.</p></div>
+                        <span class="funnel-count">1.162</span>
+                    </div>
+                </div>
+                <div class="funnel-row final">
+                    <span class="funnel-step">4</span>
+                    <div class="funnel-bar" style="--w:48%">
+                        <div><h3>Tam içerik karşılaştırılır</h3><p>SHA-256 parmak izi aynıysa dosyalar birebir aynıdır.</p></div>
+                        <span class="funnel-count">873 kopya</span>
+                    </div>
+                </div>
+            </div>
+            <p class="funnel-caption">Rakamlar örnek bir dizüstü bilgisayar taramasından. Tamamı okunan dosya sayısı, toplamın yüzde birinden az.</p>
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="guven">
+        <div class="wrap">
+            <div class="section-head">
+                <h2 id="guven">Senin onayın olmadan hiçbir şey silinmez</h2>
+            </div>
+            <div class="promises">
+                <div class="promise">
+                    <span class="promise-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                    <div><h3>Dosyaların cihazında kalır</h3><p>Siteye yalnızca sayılar gider: kaç kopya silindi, ne kadar yer açıldı. Dosya adı ya da içeriği asla gönderilmez.</p></div>
+                </div>
+                <div class="promise">
+                    <span class="promise-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/><path d="M10 11v6M14 11v6"/></svg></span>
+                    <div><h3>Silinenler çöp kutusuna gider</h3><p>Bilgisayarda Geri Dönüşüm Kutusu'na, telefonda uygulamanın çöp kutusuna. Fikrini değiştirirsen geri alırsın.</p></div>
+                </div>
+                <div class="promise">
+                    <span class="promise-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <div><h3>Sistem klasörlerine dokunmaz</h3><p>Windows, Program Files ve AppData taranmaz. Programların ihtiyaç duyduğu dosyalar güvende kalır.</p></div>
+                </div>
+                <div class="promise">
+                    <span class="promise-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+                    <div><h3>Her dosyadan biri mutlaka kalır</h3><p>Bir gruptaki bütün kopyaları seçsen bile uygulama en az birini yerinde bırakır.</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="closing">
+        <div class="wrap">
+            <div class="closing-box">
+                <h2>Bilgisayarında ve telefonunda ne kadar yer açtığını tek panelden takip et.</h2>
+                <a href="/register.html" class="btn">Ücretsiz hesap oluştur</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="wrap">
+        <span>DupFileCleaner</span>
+        <span>Software Design and Architecture dersi projesi</span>
+    </div>
+</footer>
+
+<script src="/js/api.js"></script>
+<script>
+    // İndirme bağlantılarını sunucu ayarından al
+    Api.request("GET", "/api/downloads").then(d => {
+        document.getElementById("dl-windows").href = d.windowsUrl;
+        document.getElementById("dl-android").href = d.androidUrl;
+    }).catch(() => { /* varsayılan bağlantılar kalır */ });
+
+    // Tarama panosu animasyonu: kopyalar silinirken sayaç 0'dan 23,8 MB'a çıkar
+    (function () {
+        const board = document.getElementById("board");
+        const freed = document.getElementById("freed");
+        const target = 23.8;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const show = v => freed.textContent = v.toFixed(1).replace(".", ",") + " MB";
+        if (reduce) { show(target); board.classList.add("done"); return; }
+        board.classList.add("play");
+        setTimeout(() => {
+            const start = performance.now(), duration = 900;
+            (function tick(now) {
+                const t = Math.min(1, (now - start) / duration);
+                show(target * (1 - Math.pow(1 - t, 3)));
+                if (t < 1) requestAnimationFrame(tick);
+                else board.classList.add("done");
+            })(start);
+        }, 3300);
+    })();
+</script>
+</body>
+</html>

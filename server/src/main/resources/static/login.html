@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Giriş yap · DupFileCleaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="auth-page">
+    <aside class="auth-side on-dark">
+        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>DupFileCleaner</a>
+        <div>
+            <h2>Tüm cihazlarının temizlik sonuçları tek yerde.</h2>
+            <p>Bilgisayar ve telefon uygulamasına bu hesapla giriş yaptığında, her temizlikten sonra sonuçlar panelinde görünür.</p>
+        </div>
+        <div class="auth-pairs" aria-hidden="true">
+            <div class="pair"><span>Fotoğraflar\tatil.jpg</span><span class="tag keep">kalacak</span></div>
+            <div class="pair gone"><span>İndirilenler\tatil (1).jpg</span><span class="tag dup">kopya</span></div>
+            <div class="pair gone"><span>Masaüstü\IMG_2041.jpg</span><span class="tag dup">kopya</span></div>
+        </div>
+    </aside>
+
+    <main class="auth-main">
+        <form class="auth-form" id="form" novalidate>
+            <h1>Giriş yap</h1>
+            <p class="lead">Panelini görmek için hesabına gir.</p>
+            <div class="field">
+                <label for="username">Kullanıcı adı</label>
+                <input id="username" autocomplete="username" required>
+            </div>
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input id="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn" id="submit" type="submit">Giriş yap</button>
+            <div class="form-error" id="error" role="alert"></div>
+            <p class="auth-switch">Hesabın yok mu? <a href="/register.html">Kayıt ol</a></p>
+        </form>
+    </main>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+    if (Api.getToken()) location.href = "/dashboard.html";
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("submit");
+        const err = document.getElementById("error");
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        err.textContent = "";
+        if (!username || !password) {
+            err.textContent = "Kullanıcı adını ve şifreni yaz.";
+            return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Giriş yapılıyor...";
+        try {
+            Api.saveSession(await Api.request("POST", "/api/auth/login", { username, password }));
+            location.href = "/dashboard.html";
+        } catch (ex) {
+            err.textContent = ex.message;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Giriş yap";
+        }
+    });
+</script>
+</body>
+</html>

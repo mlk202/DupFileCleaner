@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DupFileCleaner</string>
+    <!-- SİTENİZİN ADRESİ: Render'a yükledikten sonra kendi adresinizi yazın.
+         Emülatörde bilgisayarınızdaki yerel sunucuyu denemek için: http://10.0.2.2:8080 -->
+    <string name="default_server_url">https://dupfilecleaner.onrender.com</string>
+</resources>

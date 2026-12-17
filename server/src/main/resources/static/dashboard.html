@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panelim · DupFileCleaner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="wrap">
+        <a href="/" class="logo"><span class="logo-mark" aria-hidden="true"></span>DupFileCleaner</a>
+        <nav class="nav" aria-label="Ana menü">
+            <a href="/#indir" class="hide-sm">Uygulamayı indir</a>
+            <a href="#" id="logout">Çıkış yap</a>
+        </nav>
+    </div>
+</header>
+
+<main class="dash wrap">
+    <div class="dash-head">
+        <div>
+            <h1 id="title">Panelim</h1>
+            <p>Bilgisayar ve telefon uygulamalarından gelen temizlik sonuçları.</p>
+        </div>
+        <span class="live">Otomatik yenileniyor</span>
+    </div>
+
+    <div class="dash-top">
+        <div class="freed-card">
+            <span class="label">Toplam açılan alan</span>
+            <div>
+                <div class="freed-value" id="t-freed">0 B</div>
+                <p class="freed-sub" id="t-freed-sub">Henüz temizlik yapılmadı.</p>
+            </div>
+        </div>
+        <div class="mini-stats">
+            <div class="mini"><span>Silinen kopya</span><strong id="t-deleted">0</strong></div>
+            <div class="mini"><span>Tarama</span><strong id="t-scans">0</strong></div>
+            <div class="mini"><span>Cihaz</span><strong id="t-devices">0</strong></div>
+        </div>
+    </div>
+
+    <section class="panel" aria-labelledby="devices-title">
+        <div class="panel-head"><h2 id="devices-title">Cihazlarım</h2></div>
+        <div id="devices"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="history-title">
+        <div class="panel-head"><h2 id="history-title">Tarama geçmişi</h2></div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Cihaz</th>
+                    <th class="num hide-sm">Taranan dosya</th>
+                    <th class="num">Silinen kopya</th>
+                    <th class="num hide-sm">Süre</th>
+                    <th class="num">Açılan alan</th>
+                </tr>
+                </thead>
+                <tbody id="history"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="/js/api.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

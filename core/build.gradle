@@ -1,0 +1,28 @@
+// Ortak çekirdek modül. Hiçbir dış kütüphaneye bağlı değil; bu sayede
+// hem masaüstünde (Java 17+) hem Android'de (API 26+) aynı kod çalışır.
+plugins {
+    id 'java-library'
+}
+
+group = 'com.dupfilecleaner'
+version = '1.0.0'
+
+java {
+    // Android ile uyumlu bytecode üretmek için Java 11 seviyesinde derliyoruz.
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

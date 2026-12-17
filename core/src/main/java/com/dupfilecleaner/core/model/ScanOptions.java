@@ -1,0 +1,104 @@
+package com.dupfilecleaner.core.model;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Taramanın ayarları: hangi klasörler taranacak, hangileri atlanacak,
+ * en küçük dosya boyutu, gizli dosyalar dahil mi.
+ * Builder deseni ile oluşturulur: ScanOptions.builder().addRoot(...).build()
+ */
+public class ScanOptions {
+
+    /**
+     * Asla taranmayacak klasör adları. Sistem ve program klasörlerindeki "kopya" dosyalar
+     * aslında programların ihtiyaç duyduğu dosyalardır; silinirse bilgisayar bozulabilir.
+     */
+    public static final Set<String> DEFAULT_EXCLUDED_DIRS = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList(
+            "windows", "program files", "program files (x86)", "programdata", "appdata",
+            "$recycle.bin", "system volume information", "recovery", "$windows.~bt", "$windows.~ws",
+            "system", "library", "applications", "bin", "boot", "dev", "etc", "lib", "lib64",
+            "proc", "sbin", "sys", "usr", "var", "snap",
+            "android", "node_modules", ".git", ".gradle", ".m2", ".idea", ".dupfilecleaner"
+    )));
+
+    private final List<String> roots;
+    private final Set<String> excludedDirNames;
+    private final long minFileSize;
+    private final boolean includeHidden;
+
+    private ScanOptions(Builder b) {
+        this.roots = Collections.unmodifiableList(new ArrayList<String>(b.roots));
+        Set<String> lower = new HashSet<String>();
+        for (String s : b.excludedDirNames) {
+            lower.add(s.toLowerCase(Locale.ROOT));
+        }
+        this.excludedDirNames = Collections.unmodifiableSet(lower);
+        this.minFileSize = b.minFileSize;
+        this.includeHidden = b.includeHidden;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public List<String> getRoots() {
+        return roots;
+    }
+
+    public boolean isExcludedDirName(String name) {
+        return name != null && excludedDirNames.contains(name.toLowerCase(Locale.ROOT));
+    }
+
+    public long getMinFileSize() {
+        return minFileSize;
+    }
+
+    public boolean isIncludeHidden() {
+        return includeHidden;
+    }
+
+    public static class Builder {
+        private final List<String> roots = new ArrayList<String>();
+        private final Set<String> excludedDirNames = new HashSet<String>(DEFAULT_EXCLUDED_DIRS);
+        private long minFileSize = 1;
+        private boolean includeHidden = false;
+
+        public Builder addRoot(String root) {
+            roots.add(root);
+            return this;
+        }
+
+        public Builder addRoots(List<String> list) {
+            roots.addAll(list);
+            return this;
+        }
+
+        public Builder exclude(String dirName) {
+            excludedDirNames.add(dirName);
+            return this;
+        }
+
+        public Builder minFileSize(long bytes) {
+            this.minFileSize = Math.max(1, bytes);
+            return this;
+        }
+
+        public Builder includeHidden(boolean include) {
+            this.includeHidden = include;
+            return this;
+        }
+
+        public ScanOptions build() {
+            if (roots.isEmpty()) {
+                throw new IllegalStateException("En az bir klasör seçilmeli");
+            }
+            return new ScanOptions(this);
+        }
+    }
+}

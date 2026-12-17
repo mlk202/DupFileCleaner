@@ -1,0 +1,24 @@
+// Android uygulaması. Android Studio'da "Open" ile BU klasörü (android/) açın.
+// Ortak core modülü bir üst klasörden alınır: masaüstü uygulamasıyla AYNI kod.
+
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'DupFileCleanerAndroid'
+
+include ':app'
+include ':core'
+project(':core').projectDir = new File(settingsDir, '../core')

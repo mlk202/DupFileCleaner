@@ -1,0 +1,39 @@
+// JavaFX masaüstü uygulaması. Çalıştırmak için:  gradlew :desktop:run
+plugins {
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+group = 'com.dupfilecleaner'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+javafx {
+    version = '21.0.5'
+    modules = ['javafx.controls']
+}
+
+dependencies {
+    implementation project(':core')   // tarama/kopya bulma mantığı ortak modülden gelir
+}
+
+application {
+    mainClass = 'com.dupfilecleaner.desktop.Launcher'
+    applicationName = 'DupFileCleaner'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Windows paketleme scripti (scripts/package-windows.bat) için tüm jar'ları tek klasöre toplar
+tasks.register('collectJars', Copy) {
+    dependsOn jar
+    from jar
+    from configurations.runtimeClasspath
+    into layout.buildDirectory.dir('jpackage-input')
+}

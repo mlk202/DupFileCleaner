@@ -1,0 +1,186 @@
+package com.dupfilecleaner.core;
+
+import com.dupfilecleaner.core.clean.AppTrash;
+import com.dupfilecleaner.core.clean.CleanResult;
+import com.dupfilecleaner.core.clean.TrashStrategy;
+import com.dupfilecleaner.core.hash.HashStrategyFactory;
+import com.dupfilecleaner.core.keep.KeepStrategyFactory;
+import com.dupfilecleaner.core.model.DuplicateGroup;
+import com.dupfilecleaner.core.model.FileEntry;
+import com.dupfilecleaner.core.model.ScanOptions;
+import com.dupfilecleaner.core.model.ScanResult;
+import com.dupfilecleaner.core.progress.ScanListener;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Uçtan uca testler: gerçek dosyalar oluşturup tarama + temizleme + geri alma. */
+class DupFileCleanerTest {
+
+    private Path root;
+    private Path trashDir;
+    private DupFileCleaner cleaner;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        root = Files.createTempDirectory("dfc-root");
+        trashDir = Files.createTempDirectory("dfc-trash");
+        cleaner = new DupFileCleaner(new AppTrash(trashDir));
+    }
+
+    @AfterEach
+    void tearDown() throws Exception {
+        TestFiles.deleteRecursively(root);
+        TestFiles.deleteRecursively(trashDir);
+    }
+
+    private ScanResult scan(String keepStrategy) {
+        ScanOptions options = ScanOptions.builder().addRoot(root.toString()).build();
+        return cleaner.scan(options, HashStrategyFactory.create("SHA-256"),
+                KeepStrategyFactory.create(keepStrategy), ScanListener.NONE);
+    }
+
+    @Test
+    void findsExactDuplicatesOnly() throws Exception {
+        byte[] photo = TestFiles.randomBytes(200_000, 1);   // 64 KB'tan büyük: tam hash adımı çalışır
+        byte[] doc = TestFiles.randomBytes(1_000, 2);       // küçük dosya
+        TestFiles.write(root, "Fotograflar/tatil.jpg", photo, 1000);
+        TestFiles.write(root, "Indirilenler/tatil (1).jpg", photo, 2000);
+        TestFiles.write(root, "Masaustu/tatil kopya.jpg", photo, 3000);
+        TestFiles.write(root, "Belgeler/odev.docx", doc, 1000);
+        TestFiles.write(root, "Belgeler/yedek/odev.docx", doc, 2000);
+
+        // Aynı boyutta ama sadece SONU farklı olan dosya: kopya sayılmamalı
+        byte[] almost = photo.clone();
+        almost[almost.length - 1] ^= 1;
+        TestFiles.write(root, "Fotograflar/farkli.jpg", almost, 1000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+
+        assertEquals(6, result.getScannedFileCount());
+        assertEquals(2, result.getGroups().size());
+        assertEquals(3, result.getDuplicateFileCount());
+        // En çok yer kaplayan grup en üstte
+        assertEquals(3, result.getGroups().get(0).getFiles().size());
+        assertEquals(photo.length * 2L + doc.length, result.getWastedBytes());
+    }
+
+    @Test
+    void keepStrategiesChooseCorrectFile() throws Exception {
+        byte[] data = TestFiles.randomBytes(5_000, 3);
+        TestFiles.write(root, "a/uzun/klasor/yolu/dosya.txt", data, 1000);
+        TestFiles.write(root, "dosya.txt", data, 3000);
+        TestFiles.write(root, "b/dosya.txt", data, 2000);
+
+        DuplicateGroup oldest = scan(KeepStrategyFactory.OLDEST).getGroups().get(0);
+        assertTrue(oldest.getKeep().getPath().endsWith("yolu" + java.io.File.separator + "dosya.txt"));
+
+        DuplicateGroup newest = scan(KeepStrategyFactory.NEWEST).getGroups().get(0);
+        assertEquals(root.resolve("dosya.txt").toString(), newest.getKeep().getPath());
+
+        DuplicateGroup shortest = scan(KeepStrategyFactory.SHORTEST_PATH).getGroups().get(0);
+        assertEquals(root.resolve("dosya.txt").toString(), shortest.getKeep().getPath());
+    }
+
+    @Test
+    void cleanMovesToTrashAndUndoRestores() throws Exception {
+        byte[] data = TestFiles.randomBytes(10_000, 4);
+        Path original = TestFiles.write(root, "orijinal.bin", data, 1000);
+        Path copy = TestFiles.write(root, "kopya/orijinal.bin", data, 2000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        DuplicateGroup group = result.getGroups().get(0);
+
+        CleanResult clean = cleaner.clean(result.getGroups(), group.getRemovable());
+        assertEquals(1, clean.getMovedCount());
+        assertEquals(copy.toString(), clean.getMovedPaths().get(0));
+        assertEquals(data.length, clean.getMovedBytes());
+        assertTrue(Files.exists(original));
+        assertFalse(Files.exists(copy));
+        assertEquals(data.length, cleaner.getTrashSize());
+
+        assertTrue(cleaner.canUndo());
+        cleaner.undoLast();
+        assertTrue(Files.exists(copy));
+        assertEquals(0, cleaner.getTrashSize());
+    }
+
+    @Test
+    void neverRemovesAllCopiesOfAFile() throws Exception {
+        byte[] data = TestFiles.randomBytes(3_000, 5);
+        TestFiles.write(root, "x.dat", data, 1000);
+        TestFiles.write(root, "y.dat", data, 2000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        // Kullanıcı gruptaki TÜM dosyaları seçmiş olsun
+        List<FileEntry> all = new ArrayList<FileEntry>(result.getGroups().get(0).getFiles());
+
+        CleanResult clean = cleaner.clean(result.getGroups(), all);
+        assertEquals(1, clean.getMovedCount());
+        assertTrue(Files.exists(root.resolve("x.dat"))); // en eski olan kaldı
+    }
+
+    @Test
+    void skipsSystemAndHiddenFolders() throws Exception {
+        byte[] data = TestFiles.randomBytes(2_000, 6);
+        TestFiles.write(root, "Belgeler/a.txt", data, 1000);
+        TestFiles.write(root, "Windows/System32/a.txt", data, 1000);
+        TestFiles.write(root, "node_modules/lib/a.txt", data, 1000);
+        TestFiles.write(root, ".gizli/a.txt", data, 1000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        assertEquals(1, result.getScannedFileCount());
+        assertEquals(0, result.getGroups().size());
+    }
+
+    @Test
+    void emptyTrashFreesSpace() throws Exception {
+        byte[] data = TestFiles.randomBytes(8_000, 7);
+        TestFiles.write(root, "1.bin", data, 1000);
+        TestFiles.write(root, "2.bin", data, 2000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        cleaner.clean(result.getGroups(), result.getGroups().get(0).getRemovable());
+
+        assertEquals(data.length, cleaner.emptyTrash());
+        assertEquals(0, cleaner.getTrashSize());
+        assertFalse(cleaner.canUndo());
+    }
+
+    @Test
+    void trashWithoutUndoDisablesUndo() throws Exception {
+        // Masaüstündeki Geri Dönüşüm Kutusu gibi: geri alma desteklemeyen bir çöp kutusu
+        final List<Path> deleted = new ArrayList<Path>();
+        TrashStrategy noUndoTrash = new TrashStrategy() {
+            public String getDisplayName() { return "Test çöp kutusu"; }
+            public Path moveToTrash(Path file) throws java.io.IOException { deleted.add(file); Files.delete(file); return null; }
+            public boolean supportsUndo() { return false; }
+            public void restore(Path trashed, Path original) { throw new UnsupportedOperationException(); }
+            public boolean supportsEmpty() { return false; }
+            public long sizeBytes() { return 0; }
+            public long empty() { return 0; }
+        };
+        DupFileCleaner c = new DupFileCleaner(noUndoTrash);
+        byte[] data = TestFiles.randomBytes(4_000, 8);
+        TestFiles.write(root, "a.bin", data, 1000);
+        TestFiles.write(root, "b.bin", data, 2000);
+
+        ScanResult result = c.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+                HashStrategyFactory.create("MD5"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST), ScanListener.NONE);
+        CleanResult clean = c.clean(result.getGroups(), result.getGroups().get(0).getRemovable());
+
+        assertEquals(1, clean.getMovedCount());
+        assertEquals(1, deleted.size());
+        assertTrue(deleted.get(0).endsWith("b.bin"));
+        assertFalse(c.canUndo());
+    }
+}

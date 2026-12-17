@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#0F1B2D</color>
+    <color name="ink_light">#33415C</color>
+    <color name="muted">#6B7A90</color>
+    <color name="accent">#0FA37F</color>
+    <color name="accent_dark">#0B7D61</color>
+    <color name="accent_soft">#E3F6F0</color>
+    <color name="bg">#F6F8FB</color>
+    <color name="line">#E3E8EF</color>
+    <color name="copy">#B4541A</color>
+    <color name="white">#FFFFFF</color>
+</resources>
