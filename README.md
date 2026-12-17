@@ -162,13 +162,31 @@ Sonuç: `dist\DupFileCleaner\DupFileCleaner.exe` (Java gömülü, çift tıklay�
 Android Studio → **Build** → **Build App Bundle(s) / APK(s)** → **Build APK(s)**.
 Sonuç: `android\app\build\outputs\apk\debug\app-debug.apk` → adını **`DupFileCleaner.apk`** yapın.
 
+### Mac uygulaması (bir Mac üzerinde)
+Mac paketi sadece bir Mac'te üretilebilir. Mac'te:
+
+1. **JDK 21** kurun: https://adoptium.net → "Temurin 21 LTS" → **macOS .pkg** (Apple çipli Mac'ler için aarch64, Intel için x64).
+2. **Terminal**'i açıp şunları sırayla yazın:
+   ```bash
+   cd Desktop
+   git clone https://github.com/mlk202/DupFileCleaner.git
+   cd DupFileCleaner
+   ./scripts/package-mac.sh
+   ```
+   (`git` yoksa Mac kurmayı önerir, kabul edin.)
+3. Sonuç: `dist-mac/DupFileCleaner-Mac.dmg`. Açıp **DupFileCleaner**'ı **Applications** klasörüne sürükleyin.
+4. İlk açılışta "geliştirici doğrulanamadı" uyarısı çıkarsa: **Sistem Ayarları → Gizlilik ve Güvenlik** → aşağıda
+   DupFileCleaner için **Yine de Aç**. (Uygulama Apple tarafından imzalanmadığı için bu uyarı normaldir.)
+
+Sadece denemek için paketlemeden de çalıştırabilirsiniz: `./gradlew :desktop:run`
+
 ### Siteye koymak
 **Kolay yol (APK için):** Dosyayı `server/src/main/resources/static/downloads/` klasörüne koyup GitHub'a push edin.
 Render otomatik yeniden yayınlar.
 
-**Windows zip'i için (büyük dosya):** GitHub'da reponuz → **Releases** → **Create a new release** → zip'i (ve APK'yı)
-sürükleyip yayınlayın. Dosyaya sağ tıklayıp bağlantı adresini kopyalayın. Render → servisiniz → **Environment** →
-`DOWNLOAD_WINDOWS_URL` (ve `DOWNLOAD_ANDROID_URL`) değerine bu linki yazın → **Save**.
+**Windows zip'i ve Mac dmg'si için (büyük dosyalar):** GitHub'da reponuz → **Releases** → **Create a new release** →
+zip'i, dmg'yi (ve APK'yı) sürükleyip yayınlayın. Dosyaya sağ tıklayıp bağlantı adresini kopyalayın. Render → servisiniz →
+**Environment** → `DOWNLOAD_WINDOWS_URL`, `DOWNLOAD_MAC_URL` (ve `DOWNLOAD_ANDROID_URL`) değerlerine bu linkleri yazın → **Save**.
 
 ---
 

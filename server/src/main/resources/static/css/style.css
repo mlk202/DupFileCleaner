@@ -150,7 +150,7 @@ a { color: inherit; }
 
 /* ---------- İndirme ---------- */
 .download { padding: 0 0 96px; }
-.download-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+.download-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
 .platform {
     border-radius: var(--r-lg); padding: 34px; display: flex; flex-direction: column; gap: 14px;
     background: var(--surface); border: 1px solid var(--line);

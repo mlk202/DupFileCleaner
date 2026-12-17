@@ -8,7 +8,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <meta property="og:type" content="website">
     <meta property="og:title" content="DupFileCleaner: kopya dosyaları bul ve temizle">
-    <meta property="og:description" content="Bilgisayarındaki ve telefonundaki kopya dosyaları içeriğe bakarak bulur, güvenle temizler. Windows ve Android için ücretsiz.">
+    <meta property="og:description" content="Bilgisayarındaki ve telefonundaki kopya dosyaları içeriğe bakarak bulur, güvenle temizler. Windows, Mac ve Android için ücretsiz.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
                     <a href="#indir" class="btn">Uygulamayı indir</a>
                     <a href="/register.html" class="btn btn-ghost">Hesap oluştur</a>
                 </div>
-                <p class="hero-note">Ücretsiz. Windows ve Android için. Dosyaların cihazından hiç çıkmaz.</p>
+                <p class="hero-note">Ücretsiz. Windows, Mac ve Android için. Dosyaların cihazından hiç çıkmaz.</p>
             </div>
 
             <!-- Canlı tarama panosu: tarama çizgisi geçer, kopyalar işaretlenir ve silinir -->
@@ -68,7 +68,7 @@
     <section class="download" id="indir" aria-label="İndir">
         <div class="wrap download-grid">
             <div class="platform primary">
-                <h2>Bilgisayar için</h2>
+                <h2>Windows için</h2>
                 <p>Tüm bilgisayarı ya da seçtiğin klasörleri tarar. Silinenler Windows Geri Dönüşüm Kutusu'na gider,
                     yanlışlıkla sildiğini oradan geri yükleyebilirsin.</p>
                 <a class="btn" id="dl-windows" href="/downloads/DupFileCleaner-Windows.zip">
@@ -76,6 +76,15 @@
                     Windows için indir
                 </a>
                 <span class="platform-note">Zip'i aç, DupFileCleaner.exe'yi çalıştır. Java kurmana gerek yok.</span>
+            </div>
+            <div class="platform">
+                <h2>Mac için</h2>
+                <p>Mac'teki kopyaları bulur. Silinenler Çöp Sepeti'ne gider, oradan geri yükleyebilirsin.</p>
+                <a class="btn" id="dl-mac" href="/downloads/DupFileCleaner-Mac.dmg">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-4M14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3"/></svg>
+                    Mac için indir
+                </a>
+                <span class="platform-note">Açılmazsa: Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".</span>
             </div>
             <div class="platform">
                 <h2>Telefon için</h2>
@@ -180,6 +189,7 @@
     // İndirme bağlantılarını sunucu ayarından al
     Api.request("GET", "/api/downloads").then(d => {
         document.getElementById("dl-windows").href = d.windowsUrl;
+        document.getElementById("dl-mac").href = d.macUrl;
         document.getElementById("dl-android").href = d.androidUrl;
     }).catch(() => { /* varsayılan bağlantılar kalır */ });
 

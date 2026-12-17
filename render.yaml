@@ -25,5 +25,7 @@ services:
       # Uygulama dosyalarını GitHub Releases'a koyduysanız buraya linklerini yazın:
       - key: DOWNLOAD_WINDOWS_URL
         value: /downloads/DupFileCleaner-Windows.zip
+      - key: DOWNLOAD_MAC_URL
+        value: /downloads/DupFileCleaner-Mac.dmg
       - key: DOWNLOAD_ANDROID_URL
         value: /downloads/DupFileCleaner.apk

@@ -14,20 +14,23 @@ import java.util.Map;
 public class InfoController {
 
     private final String windowsUrl;
+    private final String macUrl;
     private final String androidUrl;
     private final String version;
 
     public InfoController(@Value("${app.downloads.windows}") String windowsUrl,
+                          @Value("${app.downloads.mac}") String macUrl,
                           @Value("${app.downloads.android}") String androidUrl,
                           @Value("${app.version}") String version) {
         this.windowsUrl = windowsUrl;
+        this.macUrl = macUrl;
         this.androidUrl = androidUrl;
         this.version = version;
     }
 
     @GetMapping("/downloads")
     public DownloadsResponse downloads() {
-        return new DownloadsResponse(windowsUrl, androidUrl, version);
+        return new DownloadsResponse(windowsUrl, macUrl, androidUrl, version);
     }
 
     /** Sunucunun ayakta olup olmadığını kontrol etmek için (Render da bunu kullanır). */
