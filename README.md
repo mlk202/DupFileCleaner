@@ -185,6 +185,32 @@ Ayrıntılı sunum akışı: [docs/SUNUM_NOTLARI.md](docs/SUNUM_NOTLARI.md)
 
 ---
 
+## 9. İsteğe bağlı: sitenin hiç uyumaması ve Google'da çıkması
+
+İkisi de kod gerektirmez; siteyi Render'a yükledikten sonra yapılır.
+
+### Site hiç uyumasın (UptimeRobot, 5 dk)
+Render'ın ücretsiz sitesi 15 dakika kimse girmezse uyur. Siteyi düzenli olarak açan ücretsiz bir servisle bu engellenir.
+
+1. https://uptimerobot.com adresinde ücretsiz hesap açın.
+2. **New monitor** → tür: **HTTP(s)**.
+3. URL: `https://SITENIZ.onrender.com/api/health`, kontrol aralığı: **5 veya 10 dakika**.
+4. **Create monitor**. Artık site sürekli uyanık kalır (Render'ın aylık 750 saatlik ücretsiz kotası tek site için yeterli).
+
+### Google'da çıksın (Google Search Console, 10 dk)
+1. https://search.google.com/search-console adresine Google hesabınızla girin.
+2. **Mülk ekle** → **URL ön eki** → `https://SITENIZ.onrender.com/` yazın.
+3. Doğrulama yöntemi olarak **HTML etiketi**'ni seçin. Size `<meta name="google-site-verification" content="...">` gibi bir satır verir.
+4. Bu satırı `server/src/main/resources/static/index.html` dosyasında `<title>` satırının hemen altına yapıştırın,
+   GitHub'a gönderin (`git add .`, `git commit -m "Google dogrulama"`, `git push`). Render siteyi kendisi günceller.
+5. Birkaç dakika sonra Search Console'da **Doğrula**'ya basın.
+6. Üstteki arama kutusuna ana sayfa adresinizi yazıp **Dizine eklenmesini iste** deyin.
+
+Google'ın siteyi listelemesi birkaç gün ile birkaç hafta sürebilir. "DupFileCleaner" diye aratınca çıkması beklenir;
+"kopya dosya silme" gibi genel aramalarda üst sıralara çıkmak yeni bir site için gerçekçi değildir.
+
+---
+
 ## Sorun giderme
 
 | Sorun | Çözüm |

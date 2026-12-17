@@ -1,0 +1,5 @@
+# Arama motorları ana sayfayı ve tanıtım sayfalarını tarayabilir; kişisel panel hariç.
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /api/
