@@ -37,7 +37,7 @@ Burada `docs/MIMARI.md` içindeki genel mimari diyagramını gösterin.
 2. Masaüstü uygulamasında **Taramayı başlat**. İlerleme çubuğunun aşamaları gösterdiğine dikkat çekin
    ("Boyutlar karşılaştırılıyor", "Dosya başlangıçları karşılaştırılıyor"...).
 3. Sonuç: **5 grup, 7 kopya, yaklaşık 26 MB**. Tabloda mavi "Kalacak" ve sarı-kahve "Kopya" yazılarını gösterin. Renkler her yerde aynı anlamda: mavi = kalan orijinal, sarı = kopya (logodaki mavi "D" ve sarı kopyası da bunu anlatıyor).
-4. "Hangi dosya kalsın?" seçeneğini değiştirip tekrar tarayın, kalan dosyanın değiştiğini gösterin (Strategy deseni).
+4. "Kopyalardan hangisi kalsın?" seçeneğini değiştirip tekrar tarayın, kalan dosyanın değiştiğini gösterin (Strategy deseni).
 5. **Seçilenleri sil** deyin, onay penceresini okuyun.
 6. Windows Geri Dönüşüm Kutusu'nu açıp dosyaların orada olduğunu gösterin.
 7. Tarayıcıdaki panele geçin: birkaç saniye içinde yeni rapor görünür.
@@ -97,9 +97,11 @@ Bu yüzden işi kurulan uygulama yapıyor, site hesap ve panel sunuyor.
 SHA-256 için olasılık 2^256'da 1; evrendeki atom sayısından bile fazla bir sayı. Git ve Bitcoin de bu
 varsayıma güveniyor. Ayrıca hash'ten önce boyutun ve ilk 64 KB'ın da aynı olması gerekiyor.
 
-**Neden MD5 seçeneği var? MD5 kırık değil mi?**
-MD5 kasıtlı saldırılara karşı güvensiz, ama burada saldırgan yok; kendi dosyalarımızı karşılaştırıyoruz.
-MD5 biraz daha hızlı. Varsayılan yine SHA-256. Bu seçenek Strategy desenini göstermek için de güzel bir örnek.
+**Ekranda neden algoritma seçeneği yok?**
+Kullanıcıyı ilgilendirmeyen bir teknik ayrıntı olduğu için. Uygulama her zaman SHA-256 kullanıyor. Ama kodda
+algoritma `HashStrategy` arayüzünün arkasında; MD5 sınıfı da var ve testlerde kullanılıyor. Algoritmayı değiştirmek
+için tek bir satır yeterli (Strategy deseni). MD5 kasıtlı saldırılara karşı zayıf, ama burada saldırgan yok;
+kendi dosyalarımızı karşılaştırıyoruz.
 
 **Dosya adına göre karşılaştırsanız olmaz mıydı?**
 `tatil.jpg` ve `IMG_2041.jpg` aynı fotoğraf olabilir; `rapor.docx` adlı iki dosya farklı olabilir.

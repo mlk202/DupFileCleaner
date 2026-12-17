@@ -217,7 +217,7 @@ sequenceDiagram
 | **Facade** | `core/DupFileCleaner` | Arayüzler 15+ sınıfın ayrıntısını bilmeden tek bir sınıfla çalışır. Masaüstü ve Android kodu kısa ve aynı kalır. |
 | **Chain of Responsibility** | `core/detect/DuplicateFilterStep` ve alt sınıfları | Kopya bulma adımları birbirine zincirlenir; her adım işini yapıp sonucu sonrakine iletir. Yeni bir adım eklemek (ör. "dosya türüne göre") zinciri bozmaz. |
 | **Template Method** | `DuplicateFilterStep.process()` | Gruplama, eleme ve ilerleme bildirme kodu ortak; alt sınıflar sadece `keyOf()` metodunu yazar. |
-| **Strategy** | `HashStrategy` (SHA-256 / MD5) | Karşılaştırma algoritması çalışma anında seçilir. |
+| **Strategy** | `HashStrategy` (SHA-256 / MD5) | Karşılaştırma algoritması tek bir yerden değiştirilebilir. Uygulamalar SHA-256 kullanır; kullanıcıyı ilgilendirmediği için ekranda seçenek olarak gösterilmez. |
 | **Strategy** | `KeepStrategy` (en eski / en yeni / en kısa yol) | Hangi kopyanın kalacağı kuralı kullanıcıya bırakılır, kod değişmez. |
 | **Strategy** | `TrashStrategy` (`AppTrash` / `RecycleBinTrash`) | Silinen dosyanın gideceği yer platforma göre değişir: Windows'ta Geri Dönüşüm Kutusu, Android'de uygulama çöp kutusu. |
 | **Factory** | `HashStrategyFactory`, `KeepStrategyFactory` | Arayüz sadece ismi verir ("SHA-256"); doğru nesneyi fabrika üretir. |

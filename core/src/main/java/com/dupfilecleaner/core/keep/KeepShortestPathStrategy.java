@@ -12,7 +12,7 @@ public class KeepShortestPathStrategy implements KeepStrategy {
 
     @Override
     public String getDisplayName() {
-        return "En kısa yoldaki dosya kalsın";
+        return "Ana klasördeki";
     }
 
     @Override

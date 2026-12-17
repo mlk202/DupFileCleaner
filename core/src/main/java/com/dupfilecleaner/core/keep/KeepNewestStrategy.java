@@ -9,7 +9,7 @@ public class KeepNewestStrategy implements KeepStrategy {
 
     @Override
     public String getDisplayName() {
-        return "En yeni dosya kalsın";
+        return "Son kaydedilen";
     }
 
     @Override

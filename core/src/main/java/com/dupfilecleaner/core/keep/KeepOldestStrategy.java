@@ -9,7 +9,7 @@ public class KeepOldestStrategy implements KeepStrategy {
 
     @Override
     public String getDisplayName() {
-        return "En eski dosya kalsın";
+        return "İlk kaydedilen (önerilen)";
     }
 
     @Override

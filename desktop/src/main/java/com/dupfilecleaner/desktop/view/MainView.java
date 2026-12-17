@@ -84,7 +84,7 @@ public class MainView {
         }
         SIZE_LIMITS.put("Tüm dosyalar", 1L);
         SIZE_LIMITS.put("100 KB'tan büyükler", 100L * 1024);
-        SIZE_LIMITS.put("1 MB'tan büyükler (hızlı)", 1024L * 1024);
+        SIZE_LIMITS.put("1 MB'tan büyükler (daha hızlı)", 1024L * 1024);
     }
 
     private final DesktopApp app;
@@ -98,7 +98,6 @@ public class MainView {
     private final ObservableList<String> roots = FXCollections.observableArrayList();
     private final ListView<String> rootList = new ListView<>(roots);
     private final ComboBox<String> keepBox = new ComboBox<>();
-    private final ComboBox<String> hashBox = new ComboBox<>();
     private final ComboBox<String> sizeBox = new ComboBox<>();
     private final Button scanButton = new Button("Taramayı başlat");
     private final ProgressBar progress = new ProgressBar(0);
@@ -214,10 +213,6 @@ public class MainView {
         keepBox.getSelectionModel().selectFirst();
         keepBox.setMaxWidth(Double.MAX_VALUE);
 
-        hashBox.getItems().addAll(HashStrategyFactory.availableNames());
-        hashBox.getSelectionModel().selectFirst();
-        hashBox.setMaxWidth(Double.MAX_VALUE);
-
         sizeBox.getItems().addAll(SIZE_LIMITS.keySet());
         sizeBox.getSelectionModel().selectFirst();
         sizeBox.setMaxWidth(Double.MAX_VALUE);
@@ -238,7 +233,13 @@ public class MainView {
         phaseLabel.getStyleClass().add("phase");
         countLabel.getStyleClass().add("muted");
 
-        Label safety = new Label("Windows, Program Files, AppData gibi sistem klasörleri güvenlik için taranmaz.");
+        Label keepHint = new Label("Tablodan istediğin dosyayı ayrıca seçebilirsin.");
+        keepHint.getStyleClass().add("hint");
+        keepHint.setWrapText(true);
+        keepHint.setMaxWidth(Double.MAX_VALUE);
+        keepHint.setMinHeight(Region.USE_PREF_SIZE);
+
+        Label safety = new Label("Sistem klasörleri (Windows, Program Files) taranmaz.");
         safety.setWrapText(true);
         // Uzun yazı "..." ile kesilmesin, alt satıra geçsin
         safety.setMaxWidth(Double.MAX_VALUE);
@@ -247,9 +248,8 @@ public class MainView {
 
         VBox side = new VBox(8,
                 section("Taranacak yerler"), rootList, folderButtons,
-                section("Hangi dosya kalsın?"), keepBox,
-                section("Dosya boyutu"), sizeBox,
-                section("Karşılaştırma algoritması"), hashBox,
+                section("Kopyalardan hangisi kalsın?"), keepBox, keepHint,
+                section("Taranacak dosyalar"), sizeBox,
                 spacer(8), scanButton, progress, phaseLabel, countLabel,
                 spacer(4), safety);
         side.setPadding(new Insets(20));
@@ -415,7 +415,6 @@ public class MainView {
         }
 
         String keepId = keyFor(KEEP_LABELS, keepBox.getValue());
-        String hashName = hashBox.getValue();
         ScanOptions options = ScanOptions.builder()
                 .addRoots(new ArrayList<>(roots))
                 .minFileSize(SIZE_LIMITS.get(sizeBox.getValue()))
@@ -432,7 +431,7 @@ public class MainView {
         Task<ScanResult> task = new Task<>() {
             @Override
             protected ScanResult call() {
-                return cleaner.scan(options, HashStrategyFactory.create(hashName),
+                return cleaner.scan(options, HashStrategyFactory.create(HashStrategyFactory.SHA256),
                         KeepStrategyFactory.create(keepId), new UiListener());
             }
         };
