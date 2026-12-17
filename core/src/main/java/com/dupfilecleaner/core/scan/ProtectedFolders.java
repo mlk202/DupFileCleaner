@@ -32,11 +32,13 @@ public final class ProtectedFolders {
     private static final Set<String> PROJECT_FILES = set(
             "package.json", "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle",
             "cmakelists.txt", "makefile", "cargo.toml", "pyproject.toml", "requirements.txt", "go.mod",
-            "composer.json", "gemfile");
+            "composer.json", "gemfile",
+            "index.html"); // web sitesi ya da kaydedilmiş web sayfası: görsellere yoluyla bağlı
 
     /** Bu uzantılardan biri klasördeyse orası bir yazılım, montaj ya da tasarım projesidir. */
     private static final Set<String> PROJECT_EXTENSIONS = set(
-            "sln", "csproj", "vcxproj", "uproject", "prproj", "aep", "drp", "veg", "kdenlive", "fcpxml");
+            "sln", "csproj", "vcxproj", "uproject", "prproj", "aep", "drp", "veg", "kdenlive", "fcpxml",
+            "lrcat"); // Lightroom kataloğu
 
     /** Bu alt klasörlerden biri varsa orası bir projedir (.git: kod deposu, ProjectSettings: Unity projesi). */
     private static final Set<String> PROJECT_DIRS = set(".git", "projectsettings");
