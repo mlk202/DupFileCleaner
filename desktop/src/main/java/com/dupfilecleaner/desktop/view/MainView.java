@@ -266,7 +266,7 @@ public class MainView {
         keepHint.setMaxWidth(Double.MAX_VALUE);
         keepHint.setMinHeight(Region.USE_PREF_SIZE);
 
-        Label safety = new Label("Sistem klasörleri, programlar ve oyunlar taranmaz.");
+        Label safety = new Label("Sistem ve program klasörleri taranmaz.");
         safety.setWrapText(true);
         // Uzun yazı "..." ile kesilmesin, alt satıra geçsin
         safety.setMaxWidth(Double.MAX_VALUE);

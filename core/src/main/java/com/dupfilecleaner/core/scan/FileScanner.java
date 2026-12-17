@@ -72,6 +72,8 @@ public class FileScanner {
                 if (options.isExcludedDirName(n)) return FileVisitResult.SKIP_SUBTREE;
                 if (!options.isIncludeHidden() && n.startsWith(".")) return FileVisitResult.SKIP_SUBTREE;
             }
+            // Program, oyun, kod projesi ya da uygulama paketi: içindeki kopyalar bilerek tutuluyor
+            if (ProtectedFolders.isProtected(dir)) return FileVisitResult.SKIP_SUBTREE;
             return FileVisitResult.CONTINUE;
         }
 

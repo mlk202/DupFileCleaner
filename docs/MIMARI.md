@@ -316,7 +316,12 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 1. Varsayılan olarak sadece kişisel dosya türleri (fotoğraf, video, müzik, belge, arşiv) taranır (`FileTypes.PERSONAL`).
    Programlar ve oyunlar aynı dosyanın kopyalarına bilerek ihtiyaç duyar (.dll, .exe, veri paketleri); bunlar silinirse
    program bozulur. Kullanıcı isterse uyarıyı onaylayarak "Tüm dosya türleri" seçeneğini açabilir.
-2. Sistem ve oyun klasörleri (Windows, Program Files, AppData, Steam, Epic Games, Riot Games, Android/data...) hiç taranmaz.
+2. Sistem, oyun ve yedekleme klasörleri (Windows, Program Files, AppData, Steam, Epic Games, Dosya Geçmişi, Time Machine,
+   Android/data...) hiç taranmaz.
+   Ayrıca `ProtectedFolders` her klasöre girerken içine bakar: program dosyası (.exe, .dll), yazılım projesi
+   (build.gradle, package.json, .git...), montaj/tasarım projesi (.prproj, .aep...) varsa ya da klasör bir uygulama
+   paketi/kütüphanesi ise (.app, .photoslibrary...) o klasör ve altı taranmaz. Bu kopyalar bilerek tutulur; silinirse
+   program, oyun ya da proje bozulur. İndirilenler ve Masaüstü klasörleri .exe kuralından muaftır.
 3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
 4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
 5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
@@ -343,6 +348,7 @@ paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşı
 | `skipsSystemAndHiddenFolders` | Windows, node_modules, gizli klasörler taranmıyor |
 | `scansOnlyPersonalFilesByDefault` | Program klasöründeki iki aynı .dll'ye dokunulmuyor, fotoğraf kopyası bulunuyor |
 | `skipsGameFolders` | Steam, Riot Games, Epic Games klasörleri hiç taranmıyor |
+| `skipsProgramAndProjectFolders` | Adı bilinmeyen oyun klasörü (.exe), kod projesi (build.gradle) ve Mac uygulaması korunuyor; İndirilenler'deki fotoğraf kopyası bulunuyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |

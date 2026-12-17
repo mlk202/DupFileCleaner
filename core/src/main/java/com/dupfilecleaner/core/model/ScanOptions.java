@@ -28,7 +28,9 @@ public class ScanOptions {
             // Oyun ve uygulama mağazası klasörleri: oyunlar aynı dosyanın kopyalarına ihtiyaç duyar
             "steam", "steamapps", "steamlibrary", "epic games", "riot games", "ubisoft",
             "ubisoft game launcher", "ea games", "ea app", "origin games", "gog games", "gog galaxy",
-            "battle.net", "xboxgames", "windowsapps", "games"
+            "battle.net", "xboxgames", "windowsapps", "games",
+            // Yedekleme klasörleri: içindeki kopyalar yedek oldukları için duruyor
+            "filehistory", "windowsimagebackup", "backups.backupdb"
     )));
 
     private final List<String> roots;

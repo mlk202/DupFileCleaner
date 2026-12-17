@@ -242,4 +242,33 @@ class DupFileCleanerTest {
         ScanResult result = scan(KeepStrategyFactory.OLDEST);
         assertEquals(0, result.getScannedFileCount());
     }
+
+    @Test
+    void skipsProgramAndProjectFolders() throws Exception {
+        byte[] icon = TestFiles.randomBytes(4_000, 14);
+        byte[] photo = TestFiles.randomBytes(6_000, 15);
+
+        // Bilinmeyen bir isimde oyun: klasörde .exe var, içindeki aynı görseller korunmalı
+        TestFiles.write(root, "Oyunlarim/XGame/XGame.exe", TestFiles.randomBytes(100, 16), 1000);
+        TestFiles.write(root, "Oyunlarim/XGame/data/a.png", icon, 1000);
+        TestFiles.write(root, "Oyunlarim/XGame/data/b.png", icon, 1000);
+        // Kod projesi: aynı ikon iki yerde
+        TestFiles.write(root, "Projeler/okul/build.gradle", "x".getBytes("UTF-8"), 1000);
+        TestFiles.write(root, "Projeler/okul/src/icon.png", icon, 1000);
+        TestFiles.write(root, "Projeler/okul/res/icon.png", icon, 1000);
+        // Mac uygulama paketi
+        TestFiles.write(root, "Uygulamalar/Muzik.app/Contents/Resources/logo.png", icon, 1000);
+        // İndirilenler'de kurulum dosyası olması normal: buradaki fotoğraf kopyası BULUNMALI
+        TestFiles.write(root, "Downloads/setup.exe", TestFiles.randomBytes(100, 17), 1000);
+        TestFiles.write(root, "Downloads/foto.jpg", photo, 1000);
+        TestFiles.write(root, "Downloads/foto (1).jpg", photo, 2000);
+
+        ScanResult result = cleaner.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+                HashStrategyFactory.create("SHA-256"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST),
+                ScanListener.NONE);
+
+        assertEquals(1, result.getGroups().size());
+        assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("foto.jpg"));
+        assertEquals(2, result.getScannedFileCount());
+    }
 }
