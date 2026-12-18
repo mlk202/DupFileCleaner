@@ -51,7 +51,7 @@ Ayrıntılar, UML diyagramları ve SOLID prensipleri için [docs/MIMARI.md](docs
 | `desktop/` | JavaFX masaüstü uygulaması (Windows, Mac) |
 | `android/` | Android uygulaması |
 | `scripts/`, `installer/` | Windows/Mac kurulum paketi ve demo dosya scriptleri |
-| `docs/` | Mimari döküman ve görseller |
+| `docs/` | Mimari doküman ve görseller |
 
 ## Çalıştırma
 
