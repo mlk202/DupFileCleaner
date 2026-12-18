@@ -238,6 +238,9 @@ class DupFileCleanerTest {
         TestFiles.write(root, "SteamLibrary/steamapps/common/Oyun/doku2.png", texture, 1000);
         TestFiles.write(root, "Riot Games/Oyun2/doku.png", texture, 1000);
         TestFiles.write(root, "Epic Games/Oyun3/doku.png", texture, 1000);
+        // Sürücü ve geliştirici aracı klasörleri de korunur
+        TestFiles.write(root, "AMD/Chipset_Software/ReleaseNotes.txt", texture, 1000);
+        TestFiles.write(root, "msys64/mingw64/share/zoneinfo/Istanbul", texture, 1000);
 
         ScanResult result = scan(KeepStrategyFactory.OLDEST);
         assertEquals(0, result.getScannedFileCount());

@@ -30,7 +30,10 @@ public class ScanOptions {
             "ubisoft game launcher", "ea games", "ea app", "origin games", "gog games", "gog galaxy",
             "battle.net", "xboxgames", "windowsapps", "games",
             // Yedekleme klasörleri: içindeki kopyalar yedek oldukları için duruyor
-            "filehistory", "windowsimagebackup", "backups.backupdb"
+            "filehistory", "windowsimagebackup", "backups.backupdb",
+            // Sürücü kurulum klasörleri ve geliştirici araçları: programların kendi dosyaları
+            "amd", "nvidia", "nvidia corporation", "intel", "drivers",
+            "msys64", "msys2", "cygwin", "cygwin64", "mingw", "mingw64", "anaconda3", "miniconda3"
     )));
 
     private final List<String> roots;
