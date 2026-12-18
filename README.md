@@ -22,7 +22,7 @@
 
 - **İçeriğe göre karşılaştırma:** Adı farklı olsa bile birebir aynı dosyaları bulur (SHA-256).
 - **Hızlı tarama:** Dosyalar boyut, ilk 64 KB ve tam içerik olmak üzere üç adımda elenir. Tamamı okunan dosya genellikle toplamın %1'inden azdır.
-- **Güvenli silme:** Silinenler Windows'ta Geri Dönüşüm Kutusu'na, Mac'te Çöp Sepeti'ne, Android'de uygulamanın çöp kutusuna gider. Sistem klasörleri taranmaz ve her gruptan en az bir dosya her zaman kalır.
+- **Güvenli silme:** Silinenler Windows'ta Geri Dönüşüm Kutusu'na, Mac'te Çöp Sepeti'ne, Android'de uygulamanın çöp kutusuna gider. Sistem, program, oyun ve proje klasörleri taranmaz; her gruptan en az bir dosya her zaman kalır.
 - **Üç platform, tek çekirdek:** Windows, Mac ve Android uygulamaları aynı `core` modülünü kullanır.
 - **Web paneli:** Tüm cihazlarda ne kadar yer açıldığı tek bir panelde görünür. Siteye dosya bilgisi gitmez, sadece sayılar gider.
 
