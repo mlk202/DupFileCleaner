@@ -274,4 +274,41 @@ class DupFileCleanerTest {
         assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("foto.jpg"));
         assertEquals(2, result.getScannedFileCount());
     }
+
+    @Test
+    void skipsGamesWithoutExeInMainFolder() throws Exception {
+        byte[] texture = TestFiles.randomBytes(5_000, 18);
+        byte[] photo = TestFiles.randomBytes(6_000, 19);
+        byte[] exe = TestFiles.randomBytes(100, 20);
+
+        // Unreal: .exe Binaries/Win64 içinde, görseller Content altında
+        TestFiles.write(root, "Oyun1/Proje/Binaries/Win64/Oyun1.exe", exe, 1000);
+        TestFiles.write(root, "Oyun1/Proje/Content/Movies/intro.mp4", texture, 1000);
+        TestFiles.write(root, "Oyun1/Proje/Content/Splash/intro.mp4", texture, 1000);
+        // Unreal ana klasörü: Engine klasörü var
+        TestFiles.write(root, "Oyun2/Engine/Content/a.png", texture, 1000);
+        TestFiles.write(root, "Oyun2/Oyun2/Content/a.png", texture, 1000);
+        // Unity: veriler Oyun_Data içinde
+        TestFiles.write(root, "Oyun3/Oyun3_Data/StreamingAssets/a.png", texture, 1000);
+        TestFiles.write(root, "Oyun3/Oyun3_Data/StreamingAssets/b.png", texture, 1000);
+        // .exe bin/x64 içinde, veriler yan klasörde
+        TestFiles.write(root, "Oyun4/bin/x64/oyun.exe", exe, 1000);
+        TestFiles.write(root, "Oyun4/data/ses1.ogg", texture, 1000);
+        TestFiles.write(root, "Oyun4/data/ses2.ogg", texture, 1000);
+        // Veri paketi kullanan oyun
+        TestFiles.write(root, "Oyun5/oyun.pak", exe, 1000);
+        TestFiles.write(root, "Oyun5/muzik/a.mp3", texture, 1000);
+        TestFiles.write(root, "Oyun5/muzik/b.mp3", texture, 1000);
+        // Kullanıcının fotoğraf kopyası yine bulunmalı
+        TestFiles.write(root, "Fotograflar/tatil.jpg", photo, 1000);
+        TestFiles.write(root, "Fotograflar/Yedek/tatil.jpg", photo, 2000);
+
+        ScanResult result = cleaner.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+                HashStrategyFactory.create("SHA-256"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST),
+                ScanListener.NONE);
+
+        assertEquals(2, result.getScannedFileCount());
+        assertEquals(1, result.getGroups().size());
+        assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("tatil.jpg"));
+    }
 }

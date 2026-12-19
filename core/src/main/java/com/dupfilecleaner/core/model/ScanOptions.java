@@ -28,7 +28,9 @@ public class ScanOptions {
             // Oyun ve uygulama mağazası klasörleri: oyunlar aynı dosyanın kopyalarına ihtiyaç duyar
             "steam", "steamapps", "steamlibrary", "epic games", "riot games", "ubisoft",
             "ubisoft game launcher", "ea games", "ea app", "origin games", "gog games", "gog galaxy",
-            "battle.net", "xboxgames", "windowsapps", "games",
+            "battle.net", "xboxgames", "windowsapps", "games", "oyunlar", "my games", "saved games",
+            "rockstar games", "riot client", "electronic arts", "bethesda.net launcher", "hoyoplay",
+            "wargaming.net", "itch", "minecraft", ".minecraft", "roblox", "amazon games", "playnite",
             // Yedekleme klasörleri: içindeki kopyalar yedek oldukları için duruyor
             "filehistory", "windowsimagebackup", "backups.backupdb",
             // Sürücü kurulum klasörleri ve geliştirici araçları: programların kendi dosyaları

@@ -20,6 +20,11 @@ import java.util.Set;
  * Örneğin bir oyunun klasöründeki aynı .png dosyaları ya da bir kod projesinde iki yerde
  * duran aynı ikon silinmez.
  *
+ * Oyunlar her zaman ana klasörde .exe tutmaz: Unreal oyunlarında .exe Binaries/Win64 içindedir,
+ * Unity oyunlarında veriler "Oyun_Data" klasöründedir, birçok oyun .pak/.vpk gibi veri paketleri
+ * kullanır. Bu yüzden oyun motorlarının izleri de aranır ve bin/Binaries/Win64 gibi alt klasörlere
+ * iki seviye aşağıya kadar bakılır.
+ *
  * İndirilenler ve Masaüstü gibi klasörlerin kendisi .exe kuralından muaftır, çünkü
  * oralarda kurulum dosyaları bulunması normaldir.
  */
@@ -42,6 +47,28 @@ public final class ProtectedFolders {
 
     /** Bu alt klasörlerden biri varsa orası bir projedir (.git: kod deposu, ProjectSettings: Unity projesi). */
     private static final Set<String> PROJECT_DIRS = set(".git", "projectsettings");
+
+    /**
+     * Oyun motorlarının veri paketleri. Klasörde bunlardan biri varsa orası bir oyundur:
+     * Unreal (.pak, .ucas, .utoc, .uasset), Unity (.assets, .ress, .unity3d), Source (.vpk),
+     * Bethesda (.bsa, .ba2, .esm), Godot (.pck), Wwise ses paketleri (.bnk, .wem),
+     * Ren'Py (.rpa), RPG Maker (.rgss3a), GameMaker (.win) ve diğerleri.
+     */
+    private static final Set<String> GAME_EXTENSIONS = set(
+            "pak", "ucas", "utoc", "upk", "uasset", "umap", "assets", "ress", "resource", "unity3d",
+            "vpk", "gcf", "bsa", "ba2", "esm", "pck", "bnk", "wem", "rpa", "rpyc", "rgss3a", "rgss2a",
+            "rgssad", "forge", "rpf", "xnb", "cpk", "win");
+
+    /** Bu dosyalardan biri klasördeyse orası bir oyundur (Steam ve GameMaker oyunlarının izleri). */
+    private static final Set<String> GAME_FILES = set("steam_appid.txt", "steam_api.dll", "steam_api64.dll", "data.win");
+
+    /** Bu alt klasörlerden biri varsa orası bir oyundur (Unreal: Engine, Ren'Py: renpy). */
+    private static final Set<String> GAME_DIRS = set("engine", "renpy", "monobleedingedge");
+
+    /** Programın .exe/.dll dosyalarını tuttuğu alt klasör adları: içlerine iki seviye aşağıya kadar bakılır. */
+    private static final Set<String> BINARY_DIRS = set(
+            "bin", "bin32", "bin64", "binaries", "win64", "win32", "x64", "x86", "x86_64", "amd64",
+            "game", "launcher", "release", "retail", "redist", "_commonredist", "runtime");
 
     /** Adı böyle biten klasörler bir bütün olarak çalışan paketlerdir (Mac uygulamaları, fotoğraf arşivleri...). */
     private static final String[] PACKAGE_SUFFIXES = {
@@ -74,18 +101,54 @@ public final class ProtectedFolders {
                     if (childName == null) continue;
                     String n = childName.toString().toLowerCase(Locale.ROOT);
 
-                    if (PROJECT_DIRS.contains(n) && Files.isDirectory(child)) return true;
+                    boolean isDir = Files.isDirectory(child);
+                    if (isDir) {
+                        if (PROJECT_DIRS.contains(n)) return true;
+                        if (userFolder) continue;
+                        // Unity oyunları verilerini "OyunAdi_Data" klasöründe tutar
+                        if (GAME_DIRS.contains(n) || n.endsWith("_data")) return true;
+                        if (BINARY_DIRS.contains(n) && containsProgram(child, 2)) return true;
+                        continue;
+                    }
                     if (PROJECT_FILES.contains(n)) return true;
 
                     String ext = FileTypes.extensionOf(n);
                     if (PROJECT_EXTENSIONS.contains(ext)) return true;
-                    if (!userFolder && PROGRAM_EXTENSIONS.contains(ext)) return true;
+                    if (userFolder) continue;
+                    if (PROGRAM_EXTENSIONS.contains(ext)) return true;
+                    if (GAME_EXTENSIONS.contains(ext) || GAME_FILES.contains(n)) return true;
                 }
             } finally {
                 stream.close();
             }
         } catch (IOException e) {
             return false; // okunamayan klasör zaten taranamaz
+        }
+        return false;
+    }
+
+    /** Klasörde ya da en fazla {@code depth} seviye altında program dosyası (.exe, .dll...) var mı? */
+    private static boolean containsProgram(Path dir, int depth) {
+        try {
+            DirectoryStream<Path> stream = Files.newDirectoryStream(dir);
+            try {
+                int seen = 0;
+                for (Path child : stream) {
+                    if (++seen > 2000) return false; // çok büyük klasörde aramayı uzatma
+                    Path childName = child.getFileName();
+                    if (childName == null) continue;
+                    String n = childName.toString().toLowerCase(Locale.ROOT);
+                    if (Files.isDirectory(child)) {
+                        if (depth > 1 && containsProgram(child, depth - 1)) return true;
+                    } else if (PROGRAM_EXTENSIONS.contains(FileTypes.extensionOf(n))) {
+                        return true;
+                    }
+                }
+            } finally {
+                stream.close();
+            }
+        } catch (IOException e) {
+            return false;
         }
         return false;
     }

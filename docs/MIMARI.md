@@ -322,6 +322,8 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
    (build.gradle, package.json, .git...), montaj/tasarım projesi (.prproj, .aep...) varsa ya da klasör bir uygulama
    paketi/kütüphanesi ise (.app, .photoslibrary...) o klasör ve altı taranmaz. Bu kopyalar bilerek tutulur; silinirse
    program, oyun ya da proje bozulur. İndirilenler ve Masaüstü klasörleri .exe kuralından muaftır.
+   Ana klasöründe .exe olmayan oyunlar da tanınır: oyun motoru veri paketleri (.pak, .vpk, .assets, .bsa...),
+   Unreal'ın Engine klasörü, Unity'nin "Oyun_Data" klasörü ve bin/Binaries/Win64 gibi alt klasörlerdeki .exe/.dll.
 3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
 4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
 5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
@@ -349,6 +351,7 @@ paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşı
 | `scansOnlyPersonalFilesByDefault` | Program klasöründeki iki aynı .dll'ye dokunulmuyor, fotoğraf kopyası bulunuyor |
 | `skipsGameFolders` | Steam, Riot Games, Epic Games klasörleri hiç taranmıyor |
 | `skipsProgramAndProjectFolders` | Adı bilinmeyen oyun klasörü (.exe), kod projesi (build.gradle) ve Mac uygulaması korunuyor; İndirilenler'deki fotoğraf kopyası bulunuyor |
+| `skipsGamesWithoutExeInMainFolder` | .exe'si alt klasörde olan (Unreal, bin/x64), Unity ve veri paketi kullanan oyunlar korunuyor; fotoğraf kopyası bulunuyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |
