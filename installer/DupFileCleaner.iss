@@ -1,7 +1,7 @@
 ﻿; DupFileCleaner Windows kurulum dosyası (Inno Setup 6)
 ; scripts\package-windows.bat tarafından otomatik derlenir; elle çalıştırmaya gerek yok.
 
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 
 [Setup]
 AppId={{8F3A6C2E-5B1D-4E7A-9C3F-2D6E8B1A4C70}
