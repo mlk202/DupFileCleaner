@@ -324,6 +324,8 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
    program, oyun ya da proje bozulur. İndirilenler ve Masaüstü klasörleri .exe kuralından muaftır.
    Ana klasöründe .exe olmayan oyunlar da tanınır: oyun motoru veri paketleri (.pak, .vpk, .assets, .bsa...),
    Unreal'ın Engine klasörü, Unity'nin "Oyun_Data" klasörü ve bin/Binaries/Win64 gibi alt klasörlerdeki .exe/.dll.
+   Sürücü kökleri (C:\, D:\) bu kuraldan muaftır: Windows kökte pagefile.sys tuttuğu için "Tüm bilgisayar"
+   taramasında sürücünün tamamı atlanmasın; altındaki klasörler yine tek tek kontrol edilir.
 3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
 4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
 5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.

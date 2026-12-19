@@ -91,7 +91,11 @@ public final class ProtectedFolders {
         for (String suffix : PACKAGE_SUFFIXES) {
             if (name.endsWith(suffix)) return true;
         }
-        boolean userFolder = USER_FOLDERS.contains(name);
+        // Sürücü kökü (C:\, D:\, /): Windows burada pagefile.sys gibi sistem dosyaları tutar.
+        // Kök korunursa "Tüm bilgisayar" taramasında bütün sürücü atlanır; bu yüzden kök de
+        // kullanıcı klasörü gibi .exe/.sys kuralından muaftır. Altındaki klasörler yine tek tek kontrol edilir.
+        boolean driveRoot = namePath == null;
+        boolean userFolder = driveRoot || USER_FOLDERS.contains(name);
 
         try {
             DirectoryStream<Path> stream = Files.newDirectoryStream(dir);
