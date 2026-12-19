@@ -5,6 +5,9 @@
     <!-- Siteye rapor göndermek için -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Uygulama içinden güncelleme: indirilen yeni sürümü kurmak için -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Android 8-10: klasik depolama izni -->
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -39,5 +42,16 @@
         <activity
             android:name=".ScanActivity"
             android:exported="false" />
+
+        <!-- İndirilen güncelleme dosyasını Android'in kurulum ekranına güvenli şekilde vermek için -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

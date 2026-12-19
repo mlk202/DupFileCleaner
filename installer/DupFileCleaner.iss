@@ -48,3 +48,5 @@ Name: "{autodesktop}\DupFileCleaner"; Filename: "{app}\DupFileCleaner.exe"; Task
 
 [Run]
 Filename: "{app}\DupFileCleaner.exe"; Description: "{cm:LaunchProgram,DupFileCleaner}"; Flags: nowait postinstall skipifsilent
+; Program içinden güncellenince kurulum sessiz çalışır: bitince programı yeniden aç
+Filename: "{app}\DupFileCleaner.exe"; Flags: nowait; Check: WizardSilent

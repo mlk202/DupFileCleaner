@@ -19,6 +19,7 @@ import com.dupfilecleaner.core.model.ScanResult;
 import com.dupfilecleaner.core.progress.ScanListener;
 import com.dupfilecleaner.core.progress.ScanPhase;
 import com.dupfilecleaner.core.update.UpdateChecker;
+import com.dupfilecleaner.core.update.UpdateDownloader;
 import com.dupfilecleaner.core.update.UpdateInfo;
 import com.dupfilecleaner.core.update.Version;
 import com.dupfilecleaner.desktop.DesktopApp;
@@ -740,15 +741,21 @@ public class MainView {
     }
 
     private void showUpdateBanner(UpdateInfo info) {
-        Label text = new Label("Yeni sürüm mevcut: " + info.getVersion()
-                + " (sizdeki: " + Version.CURRENT + "). Güncellemek için indirip kurun; ayarlarınız korunur.");
+        boolean windows = "WINDOWS".equals(SystemInfo.platform());
+        Label text = new Label("Yeni sürüm mevcut: " + info.getVersion() + " (sizdeki: " + Version.CURRENT + "). "
+                + (windows ? "Tek tıkla güncelleyebilirsiniz; ayarlarınız korunur."
+                           : "Güncellemek için indirip kurun; ayarlarınız korunur."));
         text.getStyleClass().add("update-text");
         text.setWrapText(true);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        Button download = new Button("İndir");
-        download.getStyleClass().add("primary");
-        download.setOnAction(e -> app.openInBrowser(info.getDownloadUrl()));
+        Button update = new Button(windows ? "Güncelle" : "İndir");
+        update.getStyleClass().add("primary");
+        if (windows) {
+            update.setOnAction(e -> installUpdate(info, text, update));
+        } else {
+            update.setOnAction(e -> app.openInBrowser(info.getDownloadUrl()));
+        }
 
         Button close = new Button("✕");
         close.getStyleClass().add("update-close");
@@ -757,11 +764,72 @@ public class MainView {
             updateBanner.setManaged(false);
         });
 
-        updateBanner.getChildren().setAll(text, download, close);
+        updateBanner.getChildren().setAll(text, update, close);
         updateBanner.setAlignment(Pos.CENTER_LEFT);
         updateBanner.getStyleClass().add("update-banner");
         updateBanner.setVisible(true);
         updateBanner.setManaged(true);
+    }
+
+    /**
+     * Uygulama içinden güncelleme (Windows): yeni kurulum dosyasını arka planda indirir,
+     * sessiz kurulumu başlatır ve programı kapatır. Kurulum bitince program kendiliğinden
+     * yeniden açılır; kullanıcı kurulum sihirbazıyla uğraşmaz. Ayarlar ve çöp kutusu
+     * kullanıcının klasöründe durduğu için korunur.
+     */
+    private void installUpdate(UpdateInfo info, Label text, Button button) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "DupFileCleaner " + info.getVersion() + " indirilip kurulacak. Program birkaç saniyeliğine "
+                        + "kapanıp yeniden açılacak; ayarlarınız ve çöp kutunuz korunur.",
+                ButtonType.OK, ButtonType.CANCEL);
+        confirm.setHeaderText("Şimdi güncellensin mi?");
+        confirm.initOwner(root.getScene().getWindow());
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+        button.setDisable(true);
+        java.nio.file.Path setup = java.nio.file.Paths.get(System.getProperty("java.io.tmpdir"),
+                "DupFileCleaner-Setup-" + info.getVersion() + ".exe");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                updateMessage("Yeni sürüm indiriliyor...");
+                UpdateDownloader.download(info.getDownloadUrl(), setup, (done, total) -> {
+                    String msg = total > 0
+                            ? "Yeni sürüm indiriliyor: %" + (done * 100 / total)
+                            : "Yeni sürüm indiriliyor: " + Format.bytes(done);
+                    updateMessage(msg);
+                });
+                return null;
+            }
+        };
+        text.textProperty().bind(task.messageProperty());
+        task.setOnSucceeded(e -> {
+            text.textProperty().unbind();
+            text.setText("Kuruluyor; program birazdan yeniden açılacak...");
+            try {
+                new ProcessBuilder(setup.toString(), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                        "/CLOSEAPPLICATIONS").start();
+                Platform.exit();
+                System.exit(0);
+            } catch (IOException ex) {
+                updateFailed(info, text, button);
+            }
+        });
+        task.setOnFailed(e -> {
+            text.textProperty().unbind();
+            updateFailed(info, text, button);
+        });
+        Thread t = new Thread(task, "update-download");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Uygulama içi güncelleme olmazsa (internet kesildi vb.) indirme sayfasını açmayı önerir. */
+    private void updateFailed(UpdateInfo info, Label text, Button button) {
+        text.setText("Güncelleme indirilemedi. Kurulum dosyasını tarayıcıdan indirebilirsiniz.");
+        button.setText("İndir");
+        button.setDisable(false);
+        button.setOnAction(e -> app.openInBrowser(info.getDownloadUrl()));
     }
 
     /** "Tüm dosya türleri" seçilince kullanıcıyı bir kez uyarır. */

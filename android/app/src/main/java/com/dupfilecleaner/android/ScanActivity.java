@@ -23,6 +23,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -44,6 +45,7 @@ import com.dupfilecleaner.core.model.ScanResult;
 import com.dupfilecleaner.core.progress.ScanListener;
 import com.dupfilecleaner.core.progress.ScanPhase;
 import com.dupfilecleaner.core.update.UpdateChecker;
+import com.dupfilecleaner.core.update.UpdateDownloader;
 import com.dupfilecleaner.core.update.UpdateInfo;
 import com.dupfilecleaner.core.update.Version;
 
@@ -164,12 +166,56 @@ public class ScanActivity extends AppCompatActivity {
                 new AlertDialog.Builder(this)
                         .setTitle("Yeni sürüm mevcut")
                         .setMessage("DupFileCleaner " + info.getVersion() + " yayınlandı (sizdeki: "
-                                + Version.CURRENT + "). İndirip kurduğunuzda uygulama güncellenir, ayarlarınız korunur.")
-                        .setPositiveButton("İndir", (d, w) ->
-                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(info.getDownloadUrl()))))
+                                + Version.CURRENT + "). Güncelle'ye basınca yeni sürüm indirilir ve kurulur; "
+                                + "ayarlarınız korunur.")
+                        .setPositiveButton("Güncelle", (d, w) -> downloadAndInstall(info))
                         .setNegativeButton("Sonra", null)
                         .show();
             });
+        });
+    }
+
+    /**
+     * Uygulama içinden güncelleme: yeni .apk dosyasını indirir ve Android'in kurulum ekranını açar.
+     * Kullanıcı sadece "Güncelle"ye basar; tarayıcıya gidip dosya aramasına gerek kalmaz.
+     * İlk seferde Android "bu uygulamadan yükleme yapılsın mı?" diye izin isteyebilir.
+     */
+    private void downloadAndInstall(UpdateInfo info) {
+        AlertDialog progress = new AlertDialog.Builder(this)
+                .setTitle("Güncelleniyor")
+                .setMessage("Yeni sürüm indiriliyor...")
+                .setCancelable(false)
+                .show();
+        File apk = new File(new File(getCacheDir(), "updates"), "DupFileCleaner.apk");
+        executor.execute(() -> {
+            try {
+                UpdateDownloader.download(info.getDownloadUrl(), apk.toPath(), (done, total) -> {
+                    if (total <= 0) return;
+                    int percent = (int) (done * 100 / total);
+                    main.post(() -> progress.setMessage("Yeni sürüm indiriliyor: %" + percent));
+                });
+                main.post(() -> {
+                    progress.dismiss();
+                    if (isFinishing()) return;
+                    Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apk);
+                    Intent install = new Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(install);
+                });
+            } catch (Exception e) {
+                main.post(() -> {
+                    progress.dismiss();
+                    if (isFinishing()) return;
+                    new AlertDialog.Builder(this)
+                            .setTitle("Güncelleme indirilemedi")
+                            .setMessage("İnternet bağlantınızı kontrol edin. Dosyayı tarayıcıdan da indirebilirsiniz.")
+                            .setPositiveButton("Tarayıcıda aç", (d, w) ->
+                                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(info.getDownloadUrl()))))
+                            .setNegativeButton("Kapat", null)
+                            .show();
+                });
+            }
         });
     }
 

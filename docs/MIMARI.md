@@ -335,8 +335,17 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 ## 10. Güncelleme bildirimi
 
 Uygulamalar açılırken arka planda siteye en son sürümü sorar (`GET /api/downloads` cevabındaki `version`).
-Kendi sürümleri (`Version.CURRENT`) daha eskiyse masaüstünde üstte bir şerit, Android'de bir pencere çıkar ve
-kullanıcı tek tıkla yeni kurulum dosyasını indirir. Siteye ulaşılamazsa uygulama hiçbir şey göstermeden çalışmaya devam eder.
+Kendi sürümleri (`Version.CURRENT`) daha eskiyse masaüstünde üstte bir şerit, Android'de bir pencere çıkar.
+Siteye ulaşılamazsa uygulama hiçbir şey göstermeden çalışmaya devam eder.
+
+Güncelleme uygulamanın içinden yapılır (`UpdateDownloader`):
+- **Windows:** "Güncelle"ye basınca yeni kurulum dosyası arka planda indirilir (ilerleme şeritte görünür), sessiz
+  kurulum (`/VERYSILENT`) başlatılır ve program kapanır. Kurulum eski sürümün dosyalarını silip yenilerini koyar,
+  bitince programı yeniden açar. Kullanıcı kurulum sihirbazı görmez; ayarlar ve çöp kutusu kullanıcı klasöründe
+  durduğu için korunur.
+- **Android:** Yeni .apk indirilir ve Android'in kurulum ekranı açılır (Android güvenlik gereği bu onayı her zaman
+  kullanıcıya sorar). Uygulama aynı anahtarla imzalandığı için veriler korunur.
+- İndirme olmazsa kullanıcıya tarayıcıdan indirme seçeneği sunulur.
 
 Sadece değişen kısmın indirildiği "fark güncellemesi" değerlendirildi; ancak uygulama kodu 1 MB'tan küçük,
 paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşıklığa değmeyeceğine karar verildi.
