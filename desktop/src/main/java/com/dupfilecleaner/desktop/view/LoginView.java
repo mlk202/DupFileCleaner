@@ -32,6 +32,7 @@ public class LoginView {
 
     private final TextField serverField = new TextField();
     private final TextField usernameField = new TextField();
+    private final TextField emailField = new TextField();
     private final PasswordField passwordField = new PasswordField();
     private final Label message = new Label();
     private final Button loginButton = new Button("Giriş yap");
@@ -55,7 +56,8 @@ public class LoginView {
         subtitle.getStyleClass().add("muted");
         subtitle.setWrapText(true);
 
-        usernameField.setPromptText("Kullanıcı adı");
+        usernameField.setPromptText("Kullanıcı adı veya e-posta");
+        emailField.setPromptText("ornek@gmail.com");
         passwordField.setPromptText("Şifre");
         serverField.setText(config.getServerUrl());
         if (config.getUsername() != null) usernameField.setText(config.getUsername());
@@ -74,8 +76,11 @@ public class LoginView {
         Hyperlink offline = new Hyperlink("Hesapsız devam et (sonuçlar siteye gönderilmez)");
         offline.setOnAction(e -> app.showMain(null));
 
+        Hyperlink forgot = new Hyperlink("Şifremi unuttum");
+        forgot.setOnAction(e -> app.openInBrowser(siteUrl() + "/forgot-password.html"));
+
         Hyperlink site = new Hyperlink("Siteyi tarayıcıda aç");
-        site.setOnAction(e -> app.openInBrowser(serverField.getText().trim()));
+        site.setOnAction(e -> app.openInBrowser(siteUrl()));
 
         VBox serverBox = new VBox(6, new Label("Sunucu adresi"), serverField);
         TitledPane advanced = new TitledPane("Gelişmiş", serverBox);
@@ -83,9 +88,10 @@ public class LoginView {
 
         VBox card = new VBox(12,
                 logo, title, subtitle,
-                new Label("Kullanıcı adı"), usernameField,
+                new Label("Kullanıcı adı (girişte e-posta da yazabilirsin)"), usernameField,
                 new Label("Şifre"), passwordField,
-                buttons, message, advanced, offline, site, credits());
+                new Label("E-posta (sadece kayıt olurken)"), emailField,
+                buttons, forgot, message, advanced, offline, site, credits());
         card.getStyleClass().add("card");
         card.setPadding(new Insets(32));
         card.setMaxWidth(420);
@@ -107,12 +113,23 @@ public class LoginView {
         return l;
     }
 
+    private String siteUrl() {
+        String url = serverField.getText().trim();
+        while (url.endsWith("/")) url = url.substring(0, url.length() - 1);
+        return url;
+    }
+
     private void submit(boolean register) {
         String server = serverField.getText().trim();
         String username = usernameField.getText().trim();
+        String email = emailField.getText().trim();
         String password = passwordField.getText();
         if (username.isEmpty() || password.isEmpty()) {
-            message.setText("Kullanıcı adı ve şifre gerekli");
+            message.setText(register ? "Kullanıcı adı ve şifre gerekli" : "Kullanıcı adı (ya da e-posta) ve şifre gerekli");
+            return;
+        }
+        if (register && !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            message.setText("Kayıt için geçerli bir e-posta adresi yaz (şifreni unutursan buraya bağlantı gelir)");
             return;
         }
 
@@ -123,7 +140,7 @@ public class LoginView {
             @Override
             protected Session call() throws Exception {
                 ApiClient client = new ApiClient(server);
-                return register ? client.register(username, password) : client.login(username, password);
+                return register ? client.register(username, email, password) : client.login(username, password);
             }
         };
         task.setOnSucceeded(e -> {

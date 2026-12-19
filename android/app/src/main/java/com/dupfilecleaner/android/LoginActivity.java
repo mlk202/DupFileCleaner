@@ -1,6 +1,7 @@
 package com.dupfilecleaner.android;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -35,6 +36,7 @@ public class LoginActivity extends AppCompatActivity {
     private SessionStore store;
     private EditText username;
     private EditText password;
+    private EditText email;
     private EditText server;
     private Button loginButton;
     private Button registerButton;
@@ -57,6 +59,7 @@ public class LoginActivity extends AppCompatActivity {
 
         username = findViewById(R.id.username);
         password = findViewById(R.id.password);
+        email = findViewById(R.id.email);
         server = findViewById(R.id.server);
         loginButton = findViewById(R.id.login);
         registerButton = findViewById(R.id.register);
@@ -69,14 +72,24 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setOnClickListener(v -> submit(false));
         registerButton.setOnClickListener(v -> submit(true));
         findViewById(R.id.offline).setOnClickListener(v -> openScan(true));
+        findViewById(R.id.forgot).setOnClickListener(v -> {
+            String url = server.getText().toString().trim();
+            while (url.endsWith("/")) url = url.substring(0, url.length() - 1);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url + "/forgot-password.html")));
+        });
     }
 
     private void submit(boolean register) {
         String user = username.getText().toString().trim();
         String pass = password.getText().toString();
+        String mail = email.getText().toString().trim();
         String url = server.getText().toString().trim();
         if (user.isEmpty() || pass.isEmpty()) {
-            message.setText("Kullanıcı adı ve şifre gerekli");
+            message.setText(register ? "Kullanıcı adı ve şifre gerekli" : "Kullanıcı adı (ya da e-posta) ve şifre gerekli");
+            return;
+        }
+        if (register && !android.util.Patterns.EMAIL_ADDRESS.matcher(mail).matches()) {
+            message.setText("Kayıt için geçerli bir e-posta adresi yaz (şifreni unutursan buraya bağlantı gelir)");
             return;
         }
 
@@ -86,7 +99,7 @@ public class LoginActivity extends AppCompatActivity {
         executor.execute(() -> {
             try {
                 ApiClient client = new ApiClient(url);
-                Session session = register ? client.register(user, pass) : client.login(user, pass);
+                Session session = register ? client.register(user, mail, pass) : client.login(user, pass);
                 main.post(() -> {
                     store.save(url, session);
                     openScan(false);

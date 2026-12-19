@@ -47,7 +47,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:autofillHints="username"
-                android:hint="Kullanıcı adı"
+                android:hint="Kullanıcı adı veya e-posta"
                 android:inputType="text"
                 android:maxLines="1" />
 
@@ -58,6 +58,15 @@
                 android:autofillHints="password"
                 android:hint="Şifre"
                 android:inputType="textPassword"
+                android:maxLines="1" />
+
+            <EditText
+                android:id="@+id/email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:autofillHints="emailAddress"
+                android:hint="E-posta (sadece kayıt olurken)"
+                android:inputType="textEmailAddress"
                 android:maxLines="1" />
 
             <EditText
@@ -94,6 +103,15 @@
                     android:backgroundTint="@color/ink"
                     android:text="Kayıt ol" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/forgot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:padding="8dp"
+                android:text="Şifremi unuttum"
+                android:textColor="@color/accent_dark" />
 
             <ProgressBar
                 android:id="@+id/progress"

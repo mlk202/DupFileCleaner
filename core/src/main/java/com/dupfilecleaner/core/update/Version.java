@@ -13,7 +13,7 @@ package com.dupfilecleaner.core.update;
 public final class Version {
 
     /** Bu uygulamanın sürümü. Masaüstü ve Android aynı değeri kullanır. */
-    public static final String CURRENT = "1.1.3";
+    public static final String CURRENT = "1.1.4";
 
     private Version() {
     }

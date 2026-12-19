@@ -37,6 +37,11 @@
                 <div class="field-hint">3-40 karakter; harf, rakam, _ . - kullanabilirsin.</div>
             </div>
             <div class="field">
+                <label for="email">E-posta</label>
+                <input id="email" type="email" autocomplete="email" required>
+                <div class="field-hint">Şifreni unutursan sıfırlama bağlantısı buraya gelir.</div>
+            </div>
+            <div class="field">
                 <label for="password">Şifre</label>
                 <input id="password" type="password" autocomplete="new-password" required>
                 <div class="field-hint">En az 6 karakter.</div>
@@ -59,9 +64,11 @@
         const btn = document.getElementById("submit");
         const err = document.getElementById("error");
         const username = document.getElementById("username").value.trim();
+        const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
         err.textContent = "";
 
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Geçerli bir e-posta adresi yaz."; return; }
         if (username.length < 3) { err.textContent = "Kullanıcı adı en az 3 karakter olmalı."; return; }
         if (password.length < 6) { err.textContent = "Şifre en az 6 karakter olmalı."; return; }
         if (password !== document.getElementById("password2").value) { err.textContent = "Şifreler aynı değil."; return; }
@@ -69,7 +76,7 @@
         btn.disabled = true;
         btn.textContent = "Hesap oluşturuluyor...";
         try {
-            Api.saveSession(await Api.request("POST", "/api/auth/register", { username, password }));
+            Api.saveSession(await Api.request("POST", "/api/auth/register", { username, email, password }));
             location.href = "/dashboard.html";
         } catch (ex) {
             err.textContent = ex.message;

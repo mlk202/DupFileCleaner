@@ -3,3 +3,4 @@ User-agent: *
 Allow: /
 Disallow: /dashboard.html
 Disallow: /api/
+Disallow: /reset-password.html

@@ -157,7 +157,8 @@ public class ScanActivity extends AppCompatActivity {
      * İnternet yoksa ya da site uyuyorsa hiçbir şey göstermez.
      */
     private void checkForUpdate() {
-        UpdateChecker checker = new UpdateChecker(new ApiClient(store.getServerUrl()));
+        // Güncellemeler her zaman asıl siteden sorulur (test için başka sunucuya bağlanılmış olsa bile)
+        UpdateChecker checker = new UpdateChecker(new ApiClient(getString(R.string.default_server_url)));
         executor.execute(() -> {
             UpdateInfo info = checker.check("ANDROID");
             if (info == null) return;

@@ -261,11 +261,20 @@ flowchart LR
 erDiagram
     APP_USER ||--o{ AUTH_TOKEN : "oturumları"
     APP_USER ||--o{ SCAN_REPORT : "raporları"
+    APP_USER ||--o{ PASSWORD_RESET_TOKEN : "sıfırlama bağlantıları"
     APP_USER {
         long id PK
         string username UK
+        string email UK "eski hesaplarda boş olabilir"
         string password_hash "BCrypt"
         datetime created_at
+    }
+    PASSWORD_RESET_TOKEN {
+        string token_hash PK "bağlantıdaki anahtarın SHA-256 özeti"
+        long user_id FK
+        datetime created_at
+        datetime expires_at "30 dakika"
+        boolean used
     }
     AUTH_TOKEN {
         string token PK "64 karakter rastgele"
@@ -291,10 +300,13 @@ erDiagram
 
 | Metod | Adres | Oturum | Açıklama |
 |---|---|---|---|
-| POST | `/api/auth/register` | Hayır | Kayıt; token döner |
-| POST | `/api/auth/login` | Hayır | Giriş; token döner |
+| POST | `/api/auth/register` | Hayır | Kayıt (kullanıcı adı, e-posta, şifre); token döner |
+| POST | `/api/auth/login` | Hayır | Kullanıcı adı ya da e-postayla giriş; token döner |
+| POST | `/api/auth/forgot-password` | Hayır | Şifre sıfırlama bağlantısını e-postayla gönderir |
+| POST | `/api/auth/reset-password` | Hayır | Bağlantıdaki anahtarla yeni şifre belirler |
 | POST | `/api/auth/logout` | Evet | Token'ı geçersiz kılar |
 | GET | `/api/me` | Evet | Giriş yapan kullanıcı |
+| PUT | `/api/me/email` | Evet | Hesaba e-posta ekler/değiştirir (eski hesaplar için) |
 | POST | `/api/reports` | Evet | Uygulamadan temizlik raporu |
 | GET | `/api/reports` | Evet | Rapor geçmişi |
 | GET | `/api/stats` | Evet | Toplamlar ve cihaz bazında özet |
@@ -310,6 +322,12 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
 - Korumalı adreslere token olmadan gelen istekler `AuthInterceptor` tarafından 401 ile reddedilir.
 - Girdi doğrulama `@Valid` anotasyonlarıyla yapılır (kullanıcı adı uzunluğu, negatif sayı vb.).
 - Panelde kullanıcıdan gelen metinler (cihaz adı) HTML'e yazılmadan önce kaçışlanır (XSS önlemi).
+- **Şifre sıfırlama:** "Şifremi unuttum" formu, e-posta kayıtlı olsun olmasın aynı cevabı verir; böylece hangi
+  adreslerin kayıtlı olduğu öğrenilemez. Bağlantıdaki anahtar 256 bit rastgeledir, veritabanında sadece SHA-256
+  özeti tutulur, 30 dakika geçerlidir ve bir kez kullanılabilir. Aynı hesaba 2 dakikada en fazla bir e-posta gider.
+  Şifre değişince hesabın bütün oturumları kapanır.
+- **E-posta gönderimi:** Render'ın ücretsiz planı SMTP portlarını engellediği için e-postalar Brevo'nun HTTPS API'siyle
+  gönderilir (`EmailService`). API anahtarı sadece Render'daki `BREVO_API_KEY` ortam değişkeninde durur.
 
 ## 9. Uygulamalardaki güvenlik kuralları
 

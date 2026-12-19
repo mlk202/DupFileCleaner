@@ -38,6 +38,14 @@ public class ApiClient {
         return new Session(Json.readString(response, "username"), Json.readString(response, "token"));
     }
 
+    /** E-postayla kayıt: şifre unutulursa sıfırlama bağlantısı bu adrese gider. */
+    public Session register(String username, String email, String password) throws ApiException {
+        String body = new Json().put("username", username).put("email", email).put("password", password).toString();
+        String response = request("POST", "/api/auth/register", body, null);
+        return new Session(Json.readString(response, "username"), Json.readString(response, "token"));
+    }
+
+    /** @param username kullanıcı adı ya da e-posta */
     public Session login(String username, String password) throws ApiException {
         String body = new Json().put("username", username).put("password", password).toString();
         String response = request("POST", "/api/auth/login", body, null);

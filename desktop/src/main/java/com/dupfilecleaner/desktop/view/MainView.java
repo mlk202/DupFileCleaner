@@ -724,7 +724,9 @@ public class MainView {
      */
     private void checkForUpdate() {
         String platform = SystemInfo.platform();
-        UpdateChecker checker = new UpdateChecker(new ApiClient(config.getServerUrl()));
+        // Güncellemeler her zaman asıl siteden sorulur: kullanıcı test için başka bir sunucuya
+        // (ör. localhost) bağlanmış olsa bile yeni sürümü kaçırmaz.
+        UpdateChecker checker = new UpdateChecker(new ApiClient(AppConfig.DEFAULT_SERVER_URL));
         Task<UpdateInfo> task = new Task<>() {
             @Override
             protected UpdateInfo call() {

@@ -84,6 +84,32 @@ async function load(silent) {
     }
 }
 
+// Eski hesaplarda e-posta yok: şifre sıfırlanabilsin diye eklemeyi öner
+async function checkEmail() {
+    try {
+        const me = await Api.request("GET", "/api/me");
+        document.getElementById("email-box").hidden = !!me.email;
+    } catch (e) { /* oturum yoksa load() zaten giriş sayfasına yollar */ }
+}
+
+document.getElementById("email-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("email-error");
+    const btn = document.getElementById("email-save");
+    const email = document.getElementById("email").value.trim();
+    err.textContent = "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Geçerli bir e-posta adresi yaz."; return; }
+    btn.disabled = true;
+    try {
+        await Api.request("PUT", "/api/me/email", { email });
+        document.getElementById("email-box").hidden = true;
+    } catch (ex) {
+        err.textContent = ex.message;
+    } finally {
+        btn.disabled = false;
+    }
+});
+
 document.getElementById("logout").addEventListener("click", async (e) => {
     e.preventDefault();
     try { await Api.request("POST", "/api/auth/logout"); } catch (ex) { /* yine de çık */ }
@@ -92,5 +118,6 @@ document.getElementById("logout").addEventListener("click", async (e) => {
 });
 
 load(false);
+checkEmail();
 // Sunumda canlı görünsün: uygulamadan rapor gelince panel 10 saniyede bir kendini yeniler
 setInterval(() => load(true), 10000);

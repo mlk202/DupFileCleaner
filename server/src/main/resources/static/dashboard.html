@@ -31,6 +31,18 @@
         <span class="live">Otomatik yenileniyor</span>
     </div>
 
+    <section class="panel email-box" id="email-box" hidden aria-labelledby="email-title">
+        <div class="panel-head"><h2 id="email-title">Hesabına e-posta ekle</h2></div>
+        <form class="email-form" id="email-form" novalidate>
+            <p>Şifreni unutursan sıfırlama bağlantısı bu adrese gönderilir.</p>
+            <div class="email-row">
+                <input id="email" type="email" autocomplete="email" placeholder="ornek@gmail.com" aria-label="E-posta">
+                <button class="btn" id="email-save" type="submit">Kaydet</button>
+            </div>
+            <div class="form-error" id="email-error" role="alert"></div>
+        </form>
+    </section>
+
     <div class="dash-top">
         <div class="freed-card">
             <span class="label">Toplam açılan alan</span>

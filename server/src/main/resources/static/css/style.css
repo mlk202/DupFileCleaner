@@ -326,3 +326,15 @@ td strong { color: var(--keep-dark); }
     .device { grid-template-columns: 40px 1fr; }
     .device-amount { grid-column: 2; text-align: left; }
 }
+
+/* Panel: eski hesaba e-posta ekleme kutusu */
+.email-form { padding: 20px 24px; }
+.email-form p { margin: 0 0 12px; color: var(--muted); }
+.email-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.email-row input {
+    width: 100%; font: 400 16px var(--font-body); color: var(--ink);
+    padding: 13px 15px; border-radius: var(--r-sm); border: 2px solid var(--line); background: var(--surface);
+}
+.email-row input { flex: 1 1 240px; min-width: 0; width: auto; }
+.email-row input:focus { outline: none; border-color: var(--focus); }
+.email-form .form-error { margin-top: 8px; }
