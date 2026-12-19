@@ -329,6 +329,9 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
    1 KB'tan küçük dosyalar varsayılan olarak taranmaz: bunlar çoğunlukla programların ayar/işaret dosyalarıdır,
    silinmeleri yer açmaz ama programı bozabilir. Roaming, ASUS, Realtek gibi uygulama ayar ve donanım
    yardımcı programı klasörleri de atlanır.
+   İçinde program ayar/kayıt dosyası (.ini, .cfg, .log, .db, .sqlite...) olan klasörler de program klasörü sayılır;
+   Windows'un kişisel klasörlere koyduğu desktop.ini ve Thumbs.db bu kurala girmez. Kullanıcının ana klasörü
+   ve Belgeler, Resimler gibi kişisel klasörler bu kurallardan muaftır, içlerindeki klasörler tek tek kontrol edilir.
 3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
 4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
 5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
@@ -366,6 +369,7 @@ paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşı
 | `skipsGameFolders` | Steam, Riot Games, Epic Games klasörleri hiç taranmıyor |
 | `skipsProgramAndProjectFolders` | Adı bilinmeyen oyun klasörü (.exe), kod projesi (build.gradle) ve Mac uygulaması korunuyor; İndirilenler'deki fotoğraf kopyası bulunuyor |
 | `skipsGamesWithoutExeInMainFolder` | .exe'si alt klasörde olan (Unreal, bin/x64), Unity ve veri paketi kullanan oyunlar korunuyor; fotoğraf kopyası bulunuyor |
+| `skipsFoldersWithProgramSettings` | .ini/.log bulunan program ayar klasörleri atlanıyor; desktop.ini ve Thumbs.db olan fotoğraf klasörü taranıyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |

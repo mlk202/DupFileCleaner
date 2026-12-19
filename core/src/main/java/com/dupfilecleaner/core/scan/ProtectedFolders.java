@@ -62,6 +62,16 @@ public final class ProtectedFolders {
     /** Bu dosyalardan biri klasördeyse orası bir oyundur (Steam ve GameMaker oyunlarının izleri). */
     private static final Set<String> GAME_FILES = set("steam_appid.txt", "steam_api.dll", "steam_api64.dll", "data.win");
 
+    /**
+     * Programların ayar ve kayıt dosyaları. Klasörde bunlardan biri varsa orası büyük ihtimalle
+     * bir programın klasörüdür (hangi marka olduğu fark etmez) ve içindeki kopyalar silinmez.
+     */
+    private static final Set<String> CONFIG_EXTENSIONS = set(
+            "ini", "cfg", "conf", "log", "db", "sqlite", "sqlite3", "ldb", "lock");
+
+    /** Windows'un kişisel klasörlere de koyduğu dosyalar: bunlar klasörü program klasörü yapmaz. */
+    private static final Set<String> WINDOWS_FILES = set("desktop.ini", "thumbs.db", "ehthumbs.db", "ntuser.ini");
+
     /** Bu alt klasörlerden biri varsa orası bir oyundur (Unreal: Engine, Ren'Py: renpy). */
     private static final Set<String> GAME_DIRS = set("engine", "renpy", "monobleedingedge");
 
@@ -79,7 +89,8 @@ public final class ProtectedFolders {
     /** .exe kuralından muaf kullanıcı klasörleri (kurulum dosyaları burada normaldir). */
     private static final Set<String> USER_FOLDERS = set(
             "downloads", "download", "indirilenler", "desktop", "masaüstü", "masaustu",
-            "documents", "belgeler", "belgelerim");
+            "documents", "belgeler", "belgelerim", "pictures", "resimler", "music", "müzik", "muzik",
+            "videos", "videolar");
 
     private ProtectedFolders() {
     }
@@ -95,7 +106,7 @@ public final class ProtectedFolders {
         // Kök korunursa "Tüm bilgisayar" taramasında bütün sürücü atlanır; bu yüzden kök de
         // kullanıcı klasörü gibi .exe/.sys kuralından muaftır. Altındaki klasörler yine tek tek kontrol edilir.
         boolean driveRoot = namePath == null;
-        boolean userFolder = driveRoot || USER_FOLDERS.contains(name);
+        boolean userFolder = driveRoot || USER_FOLDERS.contains(name) || isHomeFolder(dir);
 
         try {
             DirectoryStream<Path> stream = Files.newDirectoryStream(dir);
@@ -121,6 +132,9 @@ public final class ProtectedFolders {
                     if (userFolder) continue;
                     if (PROGRAM_EXTENSIONS.contains(ext)) return true;
                     if (GAME_EXTENSIONS.contains(ext) || GAME_FILES.contains(n)) return true;
+                    if (CONFIG_EXTENSIONS.contains(ext) && !WINDOWS_FILES.contains(n) && !n.startsWith("ntuser.")) {
+                        return true;
+                    }
                 }
             } finally {
                 stream.close();
@@ -155,6 +169,22 @@ public final class ProtectedFolders {
             return false;
         }
         return false;
+    }
+
+    /**
+     * Kullanıcının ana klasörü (C:\Users\Melike, /home/ali) ya da Users\Public: burada Windows ve
+     * bazı araçlar kendi dosyalarını (.log, .db...) tutar; bu yüzden ana klasörün tamamı atlanmaz,
+     * içindeki klasörler tek tek kontrol edilir.
+     */
+    private static boolean isHomeFolder(Path dir) {
+        String home = System.getProperty("user.home");
+        if (home != null && dir.toAbsolutePath().normalize().equals(java.nio.file.Paths.get(home).toAbsolutePath().normalize())) {
+            return true;
+        }
+        Path parent = dir.getParent();
+        if (parent == null || parent.getFileName() == null) return false;
+        String parentName = parent.getFileName().toString().toLowerCase(Locale.ROOT);
+        return parentName.equals("users") || parentName.equals("home");
     }
 
     private static Set<String> set(String... values) {

@@ -315,4 +315,30 @@ class DupFileCleanerTest {
         assertEquals(1, result.getGroups().size());
         assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("tatil.jpg"));
     }
+
+    @Test
+    void skipsFoldersWithProgramSettings() throws Exception {
+        byte[] data = TestFiles.randomBytes(4_000, 21);
+        byte[] photo = TestFiles.randomBytes(6_000, 22);
+
+        // Bir programın ayar klasörü: .ini ve .log dosyası var, .exe yok
+        TestFiles.write(root, "Ortak/Uretici/Yardimci/ayarlar.ini", TestFiles.randomBytes(2_000, 23), 1000);
+        TestFiles.write(root, "Ortak/Uretici/Yardimci/sonuc.txt", data, 1000);
+        TestFiles.write(root, "Ortak/Uretici/Yardimci/sonuc_eski.txt", data, 2000);
+        TestFiles.write(root, "Ortak/Kayitlar/olay.log", TestFiles.randomBytes(2_000, 24), 1000);
+        TestFiles.write(root, "Ortak/Kayitlar/rapor.pdf", data, 1000);
+        // Windows'un koyduğu desktop.ini ve Thumbs.db kişisel klasörü korunan yapmamalı
+        TestFiles.write(root, "Resimler/desktop.ini", TestFiles.randomBytes(2_000, 25), 1000);
+        TestFiles.write(root, "Resimler/Thumbs.db", TestFiles.randomBytes(2_000, 26), 1000);
+        TestFiles.write(root, "Resimler/deniz.jpg", photo, 1000);
+        TestFiles.write(root, "Resimler/Yedek/deniz.jpg", photo, 2000);
+
+        ScanResult result = cleaner.scan(ScanOptions.builder().addRoot(root.toString()).build(),
+                HashStrategyFactory.create("SHA-256"), KeepStrategyFactory.create(KeepStrategyFactory.OLDEST),
+                ScanListener.NONE);
+
+        assertEquals(2, result.getScannedFileCount());
+        assertEquals(1, result.getGroups().size());
+        assertTrue(result.getGroups().get(0).getKeep().getPath().endsWith("deniz.jpg"));
+    }
 }
