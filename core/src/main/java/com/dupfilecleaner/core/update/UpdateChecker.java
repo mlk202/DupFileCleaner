@@ -31,7 +31,9 @@ public class UpdateChecker {
     /** Sitenin cevabını yorumlar (ağdan bağımsız olduğu için testi kolaydır). */
     static UpdateInfo fromJson(String json, String platform, String baseUrl, String currentVersion) {
         String latest = Json.readString(json, "version");
-        if (latest == null || !Version.isNewer(latest, currentVersion)) return null;
+        if (latest == null) return null;
+        latest = latest.trim(); // sunucu ayarına yanlışlıkla boşluk/satır sonu girilmiş olabilir
+        if (!latest.matches("[vV]?[0-9]+(\\.[0-9]+)*") || !Version.isNewer(latest, currentVersion)) return null;
 
         String key;
         if ("WINDOWS".equals(platform)) key = "windowsUrl";

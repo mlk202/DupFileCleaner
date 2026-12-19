@@ -26,7 +26,7 @@ public class InfoController {
         this.windowsUrl = windowsUrl;
         this.macUrl = macUrl;
         this.androidUrl = androidUrl;
-        this.version = version;
+        this.version = version.trim(); // panelden yapıştırırken sona eklenen boşluk/satır sonu sorun çıkarmasın
     }
 
     /**

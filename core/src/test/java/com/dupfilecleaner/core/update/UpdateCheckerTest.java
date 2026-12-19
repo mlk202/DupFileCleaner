@@ -39,4 +39,12 @@ class UpdateCheckerTest {
         assertEquals(null, UpdateChecker.fromJson(JSON, "MAC", "https://site", "1.0.0")); // Mac dosyası yok
         assertEquals(null, UpdateChecker.fromJson(JSON, "LINUX", "https://site", "1.0.0"));
     }
+
+    @Test
+    void ignoresSpacesAndLineBreaksInServerVersion() {
+        // Render panelinde değer yapıştırılırken sona satır sonu eklenirse dosya adı bozuluyordu
+        String json = JSON.replace("\"1.2.0\"", "\"1.2.0\\n \"");
+        assertEquals("1.2.0", UpdateChecker.fromJson(json, "WINDOWS", "https://site", "1.0.0").getVersion());
+        assertEquals(null, UpdateChecker.fromJson(JSON.replace("1.2.0", "yeni"), "WINDOWS", "https://site", "1.0.0"));
+    }
 }
