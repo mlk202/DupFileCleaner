@@ -25,7 +25,7 @@ services:
       # Uygulamaların en son sürümü. Yeni sürüm yayınlayınca bunu artırın (core/.../update/Version.java ile aynı olmalı);
       # eski sürümü kullananlar uygulamayı açınca "Yeni sürüm mevcut" uyarısı görür.
       - key: APP_LATEST_VERSION
-        value: "1.1.1"
+        value: "1.1.2"
       # İndirme dosyaları GitHub Releases'ta duruyor. 'latest/download' her zaman en son release'teki
       # aynı adlı dosyayı indirir. Dosya henüz yüklenmediyse değeri /downloads/... bırakın: site 'Yakında' gösterir.
       - key: DOWNLOAD_WINDOWS_URL

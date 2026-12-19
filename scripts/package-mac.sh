@@ -25,17 +25,17 @@ echo "[2/3] Mac uygulamasi olusturuluyor (1-2 dakika surebilir)..."
 rm -rf dist-mac
 "$JPACKAGE" --type dmg \
   --name DupFileCleaner \
-  --app-version 1.1.1 \
+  --app-version 1.1.2 \
   --vendor "DupFileCleaner" \
   --input desktop/build/jpackage-input \
-  --main-jar desktop-1.1.1.jar \
+  --main-jar desktop-1.1.2.jar \
   --main-class com.dupfilecleaner.desktop.Launcher \
   --icon desktop/src/main/resources/com/dupfilecleaner/desktop/icons/app.icns \
   --java-options "-Dfile.encoding=UTF-8" \
   --dest dist-mac
 
 echo "[3/3] Dosya adi duzenleniyor..."
-mv dist-mac/DupFileCleaner-1.1.1.dmg dist-mac/DupFileCleaner-Mac.dmg
+mv dist-mac/DupFileCleaner-1.1.2.dmg dist-mac/DupFileCleaner-Mac.dmg
 
 echo
 echo "TAMAM!"

@@ -35,6 +35,9 @@ public class ScanOptions {
             "filehistory", "windowsimagebackup", "backups.backupdb",
             // Sürücü kurulum klasörleri ve geliştirici araçları: programların kendi dosyaları
             "amd", "nvidia", "nvidia corporation", "intel", "drivers",
+            // Donanım üreticilerinin yardımcı programları ve uygulama ayar klasörleri (AppData\Roaming benzeri)
+            "roaming", "locallow", "asus", "realtek", "dell", "lenovo", "hp", "acer", "msi", "razer",
+            "logitech", "corsair", "steelseries", "nahimic",
             "msys64", "msys2", "cygwin", "cygwin64", "mingw", "mingw64", "anaconda3", "miniconda3"
     )));
 
@@ -85,7 +88,11 @@ public class ScanOptions {
     public static class Builder {
         private final List<String> roots = new ArrayList<String>();
         private final Set<String> excludedDirNames = new HashSet<String>(DEFAULT_EXCLUDED_DIRS);
-        private long minFileSize = 1;
+        /**
+         * 1 KB'tan küçük dosyalar varsayılan olarak taranmaz: bunlar çoğunlukla programların ayar ve
+         * işaret dosyalarıdır (ör. 1 baytlık .txt) ve silinmeleri yer açmaz ama programı bozabilir.
+         */
+        private long minFileSize = 1024;
         private boolean includeHidden = false;
         private Set<String> allowedExtensions = FileTypes.PERSONAL; // varsayılan: sadece kişisel dosyalar
 

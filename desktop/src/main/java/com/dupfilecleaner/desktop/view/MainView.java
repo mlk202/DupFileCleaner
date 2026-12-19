@@ -89,7 +89,7 @@ public class MainView {
         for (String id : KeepStrategyFactory.availableIds()) {
             KEEP_LABELS.put(id, KeepStrategyFactory.create(id).getDisplayName());
         }
-        SIZE_LIMITS.put("Tüm dosyalar", 1L);
+        SIZE_LIMITS.put("1 KB'tan büyükler (önerilen)", 1024L);
         SIZE_LIMITS.put("100 KB'tan büyükler", 100L * 1024);
         SIZE_LIMITS.put("1 MB'tan büyükler (daha hızlı)", 1024L * 1024);
     }

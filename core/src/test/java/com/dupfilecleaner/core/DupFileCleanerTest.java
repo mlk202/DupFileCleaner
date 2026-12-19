@@ -53,12 +53,16 @@ class DupFileCleanerTest {
     @Test
     void findsExactDuplicatesOnly() throws Exception {
         byte[] photo = TestFiles.randomBytes(200_000, 1);   // 64 KB'tan büyük: tam hash adımı çalışır
-        byte[] doc = TestFiles.randomBytes(1_000, 2);       // küçük dosya
+        byte[] doc = TestFiles.randomBytes(2_000, 2);       // küçük dosya
         TestFiles.write(root, "Fotograflar/tatil.jpg", photo, 1000);
         TestFiles.write(root, "Indirilenler/tatil (1).jpg", photo, 2000);
         TestFiles.write(root, "Masaustu/tatil kopya.jpg", photo, 3000);
         TestFiles.write(root, "Belgeler/odev.docx", doc, 1000);
         TestFiles.write(root, "Belgeler/yedek/odev.docx", doc, 2000);
+        // 1 KB'tan küçük dosyalar (programların ayar/işaret dosyaları) taranmaz
+        byte[] tiny = {1};
+        TestFiles.write(root, "Ayarlar/a/durum.txt", tiny, 1000);
+        TestFiles.write(root, "Ayarlar/b/durum.txt", tiny, 2000);
 
         // Aynı boyutta ama sadece SONU farklı olan dosya: kopya sayılmamalı
         byte[] almost = photo.clone();
