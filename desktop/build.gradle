@@ -30,8 +30,10 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Windows paketleme scripti (scripts/package-windows.bat) için tüm jar'ları tek klasöre toplar
-tasks.register('collectJars', Copy) {
+// Windows paketleme scripti (scripts/package-windows.bat) için tüm jar'ları tek klasöre toplar.
+// Sync (Copy değil): klasörde önceki sürümlerden kalan jar'lar silinir. Yoksa eski core-1.0.0.jar
+// yenisinin önüne geçip programın eski kodla çalışmasına yol açıyordu.
+tasks.register('collectJars', Sync) {
     dependsOn jar
     from jar
     from configurations.runtimeClasspath
