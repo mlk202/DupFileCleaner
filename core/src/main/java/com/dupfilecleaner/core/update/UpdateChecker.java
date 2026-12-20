@@ -18,7 +18,7 @@ public class UpdateChecker {
         this.client = client;
     }
 
-    /** @param platform "WINDOWS", "MAC" veya "ANDROID" */
+    /** @param platform "WINDOWS", "MAC" (Apple işlemci), "MAC_INTEL" veya "ANDROID" */
     public UpdateInfo check(String platform) {
         try {
             String json = client.get("/api/downloads");
@@ -37,7 +37,8 @@ public class UpdateChecker {
 
         String key;
         if ("WINDOWS".equals(platform)) key = "windowsUrl";
-        else if ("MAC".equals(platform)) key = "macUrl";
+        else if ("MAC".equals(platform)) key = "macUrl";            // Apple işlemcili Mac (M1, M2...)
+        else if ("MAC_INTEL".equals(platform)) key = "macIntelUrl"; // Intel işlemcili Mac
         else if ("ANDROID".equals(platform)) key = "androidUrl";
         else return null;
 

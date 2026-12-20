@@ -20,6 +20,17 @@ public final class SystemInfo {
         return "OTHER";
     }
 
+    /**
+     * Güncelleme dosyası seçmek için platform: Mac'te işlemciye göre "MAC" (Apple M1, M2...)
+     * ya da "MAC_INTEL"; diğerlerinde platform() ile aynı.
+     */
+    public static String updatePlatform() {
+        String platform = platform();
+        if (!"MAC".equals(platform)) return platform;
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        return arch.contains("aarch64") || arch.contains("arm") ? "MAC" : "MAC_INTEL";
+    }
+
     public static String deviceName() {
         String name = System.getenv("COMPUTERNAME"); // Windows
         if (name == null || name.isBlank()) {
@@ -49,7 +60,13 @@ public final class SystemInfo {
             File volumes = new File("/Volumes");
             if (volumes.isDirectory()) {
                 File[] list = volumes.listFiles();
-                if (list != null) for (File v : list) if (v.isDirectory() && !v.getName().startsWith(".")) roots.add(v.getAbsolutePath());
+                if (list != null) {
+                    for (File v : list) {
+                        // "Macintosh HD" gibi kısayollar ana diske çıkar; aynı dosyalar iki kez sayılmasın diye atlanır
+                        if (java.nio.file.Files.isSymbolicLink(v.toPath())) continue;
+                        if (v.isDirectory() && !v.getName().startsWith(".")) roots.add(v.getAbsolutePath());
+                    }
+                }
             }
         }
         return roots;

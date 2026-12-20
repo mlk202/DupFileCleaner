@@ -16,15 +16,18 @@ public class InfoController {
 
     private final String windowsUrl;
     private final String macUrl;
+    private final String macIntelUrl;
     private final String androidUrl;
     private final String version;
 
     public InfoController(@Value("${app.downloads.windows}") String windowsUrl,
                           @Value("${app.downloads.mac}") String macUrl,
+                          @Value("${app.downloads.mac-intel}") String macIntelUrl,
                           @Value("${app.downloads.android}") String androidUrl,
                           @Value("${app.version}") String version) {
         this.windowsUrl = windowsUrl;
         this.macUrl = macUrl;
+        this.macIntelUrl = macIntelUrl;
         this.androidUrl = androidUrl;
         this.version = version.trim(); // panelden yapıştırırken sona eklenen boşluk/satır sonu sorun çıkarmasın
     }
@@ -36,7 +39,8 @@ public class InfoController {
      */
     @GetMapping("/downloads")
     public DownloadsResponse downloads() {
-        return new DownloadsResponse(available(windowsUrl), available(macUrl), available(androidUrl), version);
+        return new DownloadsResponse(available(windowsUrl), available(macUrl), available(macIntelUrl),
+                available(androidUrl), version);
     }
 
     private static String available(String url) {

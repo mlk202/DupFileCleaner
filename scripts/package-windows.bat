@@ -28,10 +28,10 @@ echo [2/3] Uygulama paketleniyor (1-2 dakika surebilir)...
 if exist dist rmdir /s /q dist
 %JPACKAGE% --type app-image ^
   --name DupFileCleaner ^
-  --app-version 1.1.4 ^
+  --app-version 1.1.5 ^
   --vendor "DupFileCleaner" ^
   --input desktop\build\jpackage-input ^
-  --main-jar desktop-1.1.4.jar ^
+  --main-jar desktop-1.1.5.jar ^
   --main-class com.dupfilecleaner.desktop.Launcher ^
   --icon desktop\src\main\resources\com\dupfilecleaner\desktop\icons\app.ico ^
   --java-options "-Dfile.encoding=UTF-8" ^

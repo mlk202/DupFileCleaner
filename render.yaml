@@ -25,7 +25,7 @@ services:
       # Uygulamaların en son sürümü. Yeni sürüm yayınlayınca bunu artırın (core/.../update/Version.java ile aynı olmalı);
       # eski sürümü kullananlar uygulamayı açınca "Yeni sürüm mevcut" uyarısı görür.
       - key: APP_LATEST_VERSION
-        value: "1.1.4"
+        value: "1.1.5"
       # Şifre sıfırlama e-postaları (Brevo). Değerler Render panelinde girilir, depoya yazılmaz.
       - key: BREVO_API_KEY
         sync: false
@@ -36,6 +36,8 @@ services:
       - key: DOWNLOAD_WINDOWS_URL
         value: https://github.com/mlk202/DupFileCleaner/releases/latest/download/DupFileCleaner-Setup.exe
       - key: DOWNLOAD_MAC_URL
-        value: /downloads/DupFileCleaner-Mac.dmg
+        value: https://github.com/mlk202/DupFileCleaner/releases/latest/download/DupFileCleaner-Mac.dmg
+      - key: DOWNLOAD_MAC_INTEL_URL
+        value: https://github.com/mlk202/DupFileCleaner/releases/latest/download/DupFileCleaner-Mac-Intel.dmg
       - key: DOWNLOAD_ANDROID_URL
         value: https://github.com/mlk202/DupFileCleaner/releases/latest/download/DupFileCleaner.apk

@@ -30,8 +30,11 @@
         android:theme="@style/Theme.DupFileCleaner"
         android:usesCleartextTraffic="true">
 
+        <!-- configChanges: ekran dönünce ya da koyu tema açılınca ekran baştan kurulmaz;
+             böylece süren tarama durmaz, sonuçlar ve "Geri al" kaybolmaz -->
         <activity
             android:name=".LoginActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -41,7 +44,14 @@
 
         <activity
             android:name=".ScanActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:exported="false" />
+
+        <activity
+            android:name=".TrashActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:parentActivityName=".ScanActivity" />
 
         <!-- İndirilen güncelleme dosyasını Android'in kurulum ekranına güvenli şekilde vermek için -->
         <provider

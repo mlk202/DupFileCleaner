@@ -2,6 +2,7 @@ package com.dupfilecleaner.core;
 
 import com.dupfilecleaner.core.clean.AppTrash;
 import com.dupfilecleaner.core.clean.CleanResult;
+import com.dupfilecleaner.core.clean.TrashItem;
 import com.dupfilecleaner.core.clean.TrashStrategy;
 import com.dupfilecleaner.core.hash.HashStrategyFactory;
 import com.dupfilecleaner.core.keep.KeepStrategyFactory;
@@ -117,6 +118,39 @@ class DupFileCleanerTest {
         cleaner.undoLast();
         assertTrue(Files.exists(copy));
         assertEquals(0, cleaner.getTrashSize());
+    }
+
+    @Test
+    void trashListsFilesAndRestoresThemOneByOne() throws Exception {
+        byte[] photo = TestFiles.randomBytes(5_000, 11);
+        byte[] song = TestFiles.randomBytes(6_000, 12);
+        TestFiles.write(root, "Fotograflar/tatil.jpg", photo, 1000);
+        Path photoCopy = TestFiles.write(root, "Indirilenler/tatil (1).jpg", photo, 2000);
+        TestFiles.write(root, "Muzik/sarki.mp3", song, 1000);
+        Path songCopy = TestFiles.write(root, "Indirilenler/sarki.mp3", song, 2000);
+
+        ScanResult result = scan(KeepStrategyFactory.OLDEST);
+        List<FileEntry> removable = new ArrayList<FileEntry>();
+        for (DuplicateGroup g : result.getGroups()) removable.addAll(g.getRemovable());
+        cleaner.clean(result.getGroups(), removable);
+
+        // Uygulama kapatılıp açılmış gibi: yeni bir AppTrash aynı klasörü okur
+        AppTrash trash = new AppTrash(trashDir);
+        List<TrashItem> items = trash.list();
+        assertEquals(2, items.size());
+        TrashItem photoItem = items.get(0).getFileName().equals("tatil (1).jpg") ? items.get(0) : items.get(1);
+        TrashItem songItem = photoItem == items.get(0) ? items.get(1) : items.get(0);
+        assertEquals("sarki.mp3", songItem.getFileName());
+        assertEquals(photoCopy.toAbsolutePath(), photoItem.getOriginalPath());
+        assertEquals(photo.length, photoItem.getSize());
+
+        // Biri eski yerine geri yüklenir, diğeri kalıcı olarak silinir
+        trash.restore(photoItem);
+        assertTrue(Files.exists(photoCopy));
+        assertEquals(song.length, trash.delete(songItem));
+        assertFalse(Files.exists(songCopy));
+        assertEquals(0, trash.list().size());
+        assertEquals(0, trash.sizeBytes());
     }
 
     @Test

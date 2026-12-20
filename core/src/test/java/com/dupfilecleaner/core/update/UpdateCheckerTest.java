@@ -41,6 +41,18 @@ class UpdateCheckerTest {
     }
 
     @Test
+    void macGetsTheFileForItsProcessor() {
+        String json = "{\"macUrl\":\"https://x/DupFileCleaner-Mac.dmg\","
+                + "\"macIntelUrl\":\"https://x/DupFileCleaner-Mac-Intel.dmg\",\"version\":\"1.2.0\"}";
+        assertEquals("https://x/DupFileCleaner-Mac.dmg",
+                UpdateChecker.fromJson(json, "MAC", "https://site", "1.0.0").getDownloadUrl());
+        assertEquals("https://x/DupFileCleaner-Mac-Intel.dmg",
+                UpdateChecker.fromJson(json, "MAC_INTEL", "https://site", "1.0.0").getDownloadUrl());
+        // Intel dosyası yoksa Apple işlemcili dosya önerilmez (Intel Mac'te çalışmaz)
+        assertEquals(null, UpdateChecker.fromJson(JSON, "MAC_INTEL", "https://site", "1.0.0"));
+    }
+
+    @Test
     void ignoresSpacesAndLineBreaksInServerVersion() {
         // Render panelinde değer yapıştırılırken sona satır sonu eklenirse dosya adı bozuluyordu
         String json = JSON.replace("\"1.2.0\"", "\"1.2.0\\n \"");

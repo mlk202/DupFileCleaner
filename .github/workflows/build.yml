@@ -1,10 +1,14 @@
 # GitHub'ın sunucularında otomatik derleme ve test.
-# main dalına her gönderimde: testler çalışır, Android APK derlenir ve release'e eklenir.
+# main dalına her gönderimde: testler çalışır, Android APK ve Mac paketleri derlenir.
+# Dosyalar, sürüme ait release (ör. v1.1.5) varsa ona eklenir. Release yeni yayınlandığında
+# bu iş yeniden çalışır ve dosyaları o release'e ekler.
 name: Derle ve test et
 
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +29,7 @@ jobs:
 
   android:
     name: Android APK
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -44,9 +49,53 @@ jobs:
         with:
           name: DupFileCleaner-apk
           path: DupFileCleaner.apk
-      - name: APK'yı en son release'e ekle
+      - name: APK'yı bu sürümün release'ine ekle
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=$(gh release view --json tagName --jq .tagName)
-          gh release upload "$TAG" DupFileCleaner.apk --clobber
+          TAG="v$(sed -n "s/^version = '\(.*\)'/\1/p" desktop/build.gradle)"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" DupFileCleaner.apk --clobber
+          else
+            echo "$TAG release'i henüz yok; APK sadece derleme çıktısı olarak saklandı."
+          fi
+
+  mac:
+    name: Mac paketi (${{ matrix.label }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest      # Apple işlemcili Mac'ler (M1, M2...)
+            label: Apple işlemci
+            file: DupFileCleaner-Mac.dmg
+          - runner: macos-15-intel    # Intel işlemcili Mac'ler
+            label: Intel işlemci
+            file: DupFileCleaner-Mac-Intel.dmg
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Mac paketini oluştur
+        run: |
+          chmod +x scripts/package-mac.sh
+          ./scripts/package-mac.sh
+      - name: Paketi derleme çıktısı olarak sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: dist-mac/${{ matrix.file }}
+      - name: Paketi bu sürümün release'ine ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v$(sed -n "s/^version = '\(.*\)'/\1/p" desktop/build.gradle)"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "dist-mac/${{ matrix.file }}" --clobber
+          else
+            echo "$TAG release'i henüz yok; paket sadece derleme çıktısı olarak saklandı."
+          fi

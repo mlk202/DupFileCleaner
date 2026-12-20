@@ -24,6 +24,7 @@ import com.dupfilecleaner.core.update.UpdateInfo;
 import com.dupfilecleaner.core.update.Version;
 import com.dupfilecleaner.desktop.DesktopApp;
 import com.dupfilecleaner.desktop.util.AppConfig;
+import com.dupfilecleaner.desktop.util.MacUpdater;
 import com.dupfilecleaner.desktop.util.RecycleBinTrash;
 import com.dupfilecleaner.desktop.util.SystemInfo;
 import javafx.application.Platform;
@@ -723,7 +724,7 @@ public class MainView {
      * İnternet yoksa ya da site uyuyorsa hiçbir şey göstermez.
      */
     private void checkForUpdate() {
-        String platform = SystemInfo.platform();
+        String platform = SystemInfo.updatePlatform(); // Mac'te işlemciye uygun dosya seçilir
         // Güncellemeler her zaman asıl siteden sorulur: kullanıcı test için başka bir sunucuya
         // (ör. localhost) bağlanmış olsa bile yeni sürümü kaçırmaz.
         UpdateChecker checker = new UpdateChecker(new ApiClient(AppConfig.DEFAULT_SERVER_URL));
@@ -743,17 +744,19 @@ public class MainView {
     }
 
     private void showUpdateBanner(UpdateInfo info) {
-        boolean windows = "WINDOWS".equals(SystemInfo.platform());
+        // Windows'ta ve kurulum paketinden çalışan Mac uygulamasında güncelleme program içinden yapılır
+        boolean inApp = "WINDOWS".equals(SystemInfo.platform())
+                || ("MAC".equals(SystemInfo.platform()) && MacUpdater.appBundle() != null);
         Label text = new Label("Yeni sürüm mevcut: " + info.getVersion() + " (sizdeki: " + Version.CURRENT + "). "
-                + (windows ? "Tek tıkla güncelleyebilirsiniz; ayarlarınız korunur."
-                           : "Güncellemek için indirip kurun; ayarlarınız korunur."));
+                + (inApp ? "Tek tıkla güncelleyebilirsiniz; ayarlarınız korunur."
+                         : "Güncellemek için indirip kurun; ayarlarınız korunur."));
         text.getStyleClass().add("update-text");
         text.setWrapText(true);
         HBox.setHgrow(text, Priority.ALWAYS);
 
-        Button update = new Button(windows ? "Güncelle" : "İndir");
+        Button update = new Button(inApp ? "Güncelle" : "İndir");
         update.getStyleClass().add("primary");
-        if (windows) {
+        if (inApp) {
             update.setOnAction(e -> installUpdate(info, text, update));
         } else {
             update.setOnAction(e -> app.openInBrowser(info.getDownloadUrl()));
@@ -774,10 +777,10 @@ public class MainView {
     }
 
     /**
-     * Uygulama içinden güncelleme (Windows): yeni kurulum dosyasını arka planda indirir,
-     * sessiz kurulumu başlatır ve programı kapatır. Kurulum bitince program kendiliğinden
-     * yeniden açılır; kullanıcı kurulum sihirbazıyla uğraşmaz. Ayarlar ve çöp kutusu
-     * kullanıcının klasöründe durduğu için korunur.
+     * Uygulama içinden güncelleme: yeni sürümü arka planda indirir ve kurar.
+     * Windows: sessiz kurulum başlar, program kapanır, kurulum bitince yeniden açılır.
+     * Mac: program kapanınca yeni DupFileCleaner.app eskisinin yerine konur ve açılır (MacUpdater).
+     * Her iki durumda da ayarlar ve çöp kutusu kullanıcının klasöründe durduğu için korunur.
      */
     private void installUpdate(UpdateInfo info, Label text, Button button) {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
@@ -789,8 +792,9 @@ public class MainView {
         if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
         button.setDisable(true);
+        boolean mac = "MAC".equals(SystemInfo.platform());
         java.nio.file.Path setup = java.nio.file.Paths.get(System.getProperty("java.io.tmpdir"),
-                "DupFileCleaner-Setup-" + info.getVersion() + ".exe");
+                (mac ? "DupFileCleaner-" : "DupFileCleaner-Setup-") + info.getVersion() + (mac ? ".dmg" : ".exe"));
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws Exception {
@@ -807,10 +811,23 @@ public class MainView {
         text.textProperty().bind(task.messageProperty());
         task.setOnSucceeded(e -> {
             text.textProperty().unbind();
-            text.setText("Kuruluyor; program birazdan yeniden açılacak...");
             try {
-                new ProcessBuilder(setup.toString(), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
-                        "/CLOSEAPPLICATIONS").start();
+                if (mac) {
+                    java.nio.file.Path app = MacUpdater.appBundle();
+                    if (!MacUpdater.canReplace(app)) {
+                        // Program kendi klasörüne yazamıyor: disk görüntüsünü açıp kullanıcıya bırak
+                        MacUpdater.openDiskImage(setup);
+                        text.setText("Açılan pencerede DupFileCleaner'ı Uygulamalar klasörüne sürükleyin, "
+                                + "sonra programı kapatıp yeniden açın.");
+                        return;
+                    }
+                    text.setText("Kuruluyor; program birazdan yeniden açılacak...");
+                    MacUpdater.installAfterExit(setup, app);
+                } else {
+                    text.setText("Kuruluyor; program birazdan yeniden açılacak...");
+                    new ProcessBuilder(setup.toString(), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART",
+                            "/CLOSEAPPLICATIONS").start();
+                }
                 Platform.exit();
                 System.exit(0);
             } catch (IOException ex) {

@@ -20,6 +20,8 @@ import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -90,7 +92,15 @@ public class ScanActivity extends AppCompatActivity {
     private final List<String> keepIds = KeepStrategyFactory.availableIds();
     private ScanResult lastResult;
     private boolean scanning;
+    /** "Tüm dosyalara erişim" ayarına gönderildi; geri dönünce izin verildiyse tarama kendiliğinden başlar. */
+    private boolean waitingForPermission;
     private final Deque<List<FileItem>> cleanedBatches = new ArrayDeque<>();
+
+    /** Çöp kutusu ekranında bir dosya geri yüklendiyse ya da silindiyse listeyi ve "Geri al"ı günceller. */
+    private final ActivityResultLauncher<Intent> trashScreen = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) onTrashChanged();
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -103,7 +113,7 @@ public class ScanActivity extends AppCompatActivity {
 
         // Android'de genel bir çöp kutusu olmadığı için uygulamanın kendi çöp kutusu kullanılır
         // (STRATEGY: masaüstünde aynı yere RecycleBinTrash verilir). Tarama bu klasörü atlar.
-        File trashDir = new File(getExternalFilesDir(null), "trash");
+        File trashDir = TrashActivity.trashDir(this);
         cleaner = new DupFileCleaner(new AppTrash(trashDir.toPath()));
 
         keepSpinner = findViewById(R.id.keepSpinner);
@@ -230,6 +240,11 @@ public class ScanActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.action_trash) {
+            if (scanning) return true; // tarama sürerken çöp kutusu değişmesin
+            trashScreen.launch(new Intent(this, TrashActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.action_dashboard) {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(store.getServerUrl() + "/dashboard.html")));
             return true;
@@ -266,6 +281,7 @@ public class ScanActivity extends AppCompatActivity {
 
     private void openPermissionScreen() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            waitingForPermission = true;
             try {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
                         Uri.parse("package:" + getPackageName()));
@@ -278,6 +294,29 @@ public class ScanActivity extends AppCompatActivity {
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_STORAGE);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Ayarlardan "Tüm dosyalara erişim" verip geri dönünce tekrar dokunmaya gerek kalmasın
+        if (waitingForPermission && hasStoragePermission()) {
+            waitingForPermission = false;
+            if (!scanning) startScan();
+        }
+    }
+
+    /** Çöp kutusu ekranında değişiklik oldu: geri yüklenen dosyalar listede tekrar görünür. */
+    private void onTrashChanged() {
+        // Çöpteki dosyalar artık "Geri al"ın bildiği yerde olmayabilir
+        cleaner.forgetUndo();
+        cleanedBatches.clear();
+        for (FileItem i : adapter.getItems()) {
+            if (i.trashed && new File(i.entry.getPath()).exists()) i.trashed = false;
+        }
+        adapter.notifyDataSetChanged();
+        status.setText("Çöp kutusu güncellendi.");
+        refreshButtons();
     }
 
     @Override

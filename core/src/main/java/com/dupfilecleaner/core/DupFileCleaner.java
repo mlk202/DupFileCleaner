@@ -126,6 +126,14 @@ public class DupFileCleaner {
         return history.undoLast();
     }
 
+    /**
+     * "Geri al" bilgisini unutur. Çöpteki dosyalar başka bir yerden (ör. çöp kutusu ekranından)
+     * geri yüklendiyse ya da silindiyse çağrılır; aksi halde "Geri al" olmayan dosyaları arardı.
+     */
+    public void forgetUndo() {
+        history.clear();
+    }
+
     /** Çöp kutusundaki dosyaların toplam boyutu (uygulama çöp kutusu için). */
     public long getTrashSize() {
         return trash.sizeBytes();

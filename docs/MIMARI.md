@@ -352,7 +352,9 @@ Hatalar her zaman aynı biçimde döner: `{"error": "Kullanıcı adı veya şifr
    ve Belgeler, Resimler gibi kişisel klasörler bu kurallardan muaftır, içlerindeki klasörler tek tek kontrol edilir.
 3. Bir gruptaki tüm dosyalar seçilse bile en az biri yerinde bırakılır (`DupFileCleaner.clean`).
 4. Tarama ile silme arasında değişen dosyaya dokunulmaz (boyut tekrar kontrol edilir).
-5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider.
+5. Silinenler kalıcı olarak silinmez, çöp kutusuna gider. Android'de menüdeki "Çöp kutusu" ekranında silinen dosyalar
+   listelenir; her biri tek tek eski yerine geri yüklenebilir ya da kalıcı silinebilir (eski yeri çöp kutusundaki
+   `.meta` klasöründe saklanır, uygulama kapatılıp açılsa da kaybolmaz).
 6. C: dışındaki sürücülerde (USB bellek gibi) Windows çöp kutusu olmayabileceği için kullanıcı ayrıca uyarılır.
 7. Arayüz donmasın diye tarama, silme ve ağ istekleri arka plan thread'lerinde yapılır.
 
@@ -367,9 +369,18 @@ Güncelleme uygulamanın içinden yapılır (`UpdateDownloader`):
   kurulum (`/VERYSILENT`) başlatılır ve program kapanır. Kurulum eski sürümün dosyalarını silip yenilerini koyar,
   bitince programı yeniden açar. Kullanıcı kurulum sihirbazı görmez; ayarlar ve çöp kutusu kullanıcı klasöründe
   durduğu için korunur.
+- **Mac:** Yeni disk görüntüsü (.dmg) indirilir ve program kapanır. Küçük bir betik (`MacUpdater`) disk görüntüsünü
+  açar, yeni `DupFileCleaner.app`'i önce eskisinin yanına kopyalar, sonra yer değiştirir (yarıda kalırsa eski sürüm
+  bozulmaz) ve programı yeniden açar. Program kendi klasörüne yazamıyorsa disk görüntüsü Finder'da açılır,
+  kullanıcı uygulamayı Uygulamalar klasörüne sürükler. Apple işlemcili (M1, M2...) ve Intel işlemcili Mac'ler için
+  ayrı paket vardır; uygulama işlemcisine uygun olanı ister (`macUrl` / `macIntelUrl`).
 - **Android:** Yeni .apk indirilir ve Android'in kurulum ekranı açılır (Android güvenlik gereği bu onayı her zaman
   kullanıcıya sorar). Uygulama aynı anahtarla imzalandığı için veriler korunur.
 - İndirme olmazsa kullanıcıya tarayıcıdan indirme seçeneği sunulur.
+
+Kurulum dosyaları GitHub Actions'ta üretilir: Android APK'sı Linux'ta, Mac paketleri Apple ve Intel işlemcili
+Mac sunucularında. Sürüme ait release (ör. `v1.1.5`) yayınlanınca dosyalar ona otomatik eklenir; Windows kurulum
+dosyası (`DupFileCleaner-Setup.exe`) Windows'ta `scripts/package-windows.bat` ile üretilip elle eklenir.
 
 Sadece değişen kısmın indirildiği "fark güncellemesi" değerlendirildi; ancak uygulama kodu 1 MB'tan küçük,
 paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşıklığa değmeyeceğine karar verildi.
@@ -388,11 +399,12 @@ paketin geri kalanı Java çalışma ortamı olduğu için getireceği karmaşı
 | `skipsProgramAndProjectFolders` | Adı bilinmeyen oyun klasörü (.exe), kod projesi (build.gradle) ve Mac uygulaması korunuyor; İndirilenler'deki fotoğraf kopyası bulunuyor |
 | `skipsGamesWithoutExeInMainFolder` | .exe'si alt klasörde olan (Unreal, bin/x64), Unity ve veri paketi kullanan oyunlar korunuyor; fotoğraf kopyası bulunuyor |
 | `skipsFoldersWithProgramSettings` | .ini/.log bulunan program ayar klasörleri atlanıyor; desktop.ini ve Thumbs.db olan fotoğraf klasörü taranıyor |
+| `trashListsFilesAndRestoresThemOneByOne` | Uygulama yeniden açılsa bile çöp kutusu dosyaları ve eski yerlerini listeliyor; dosyalar tek tek geri yükleniyor ya da kalıcı siliniyor |
 | `emptyTrashFreesSpace` | Çöp boşaltılınca yer açılıyor ve geri alma kapanıyor |
 | `trashWithoutUndoDisablesUndo` | Geri Dönüşüm Kutusu gibi geri alınamayan çöpte "Geri al" kapalı |
 | `reportsProgressForEveryDeletedFile` | Silme sırasında her dosya için ilerleme bildirimi geliyor (1/3, 2/3, 3/3) |
 | `UnitTests` | Bilinen SHA-256/MD5 değerleri, fabrikalar, JSON, biçimlendirme |
-| `UpdateCheckerTest` | Sürüm karşılaştırma (1.10.0 > 1.9.2), yeni sürüm varsa doğru indirme bağlantısı, dosya yoksa uyarı çıkmaması |
+| `UpdateCheckerTest` | Sürüm karşılaştırma (1.10.0 > 1.9.2), yeni sürüm varsa doğru indirme bağlantısı, dosya yoksa uyarı çıkmaması, Mac'te işlemciye uygun paket |
 | `ApiFlowTest` (sunucu) | Kayıt, rapor gönderme, istatistik; token'sız erişimin ve hatalı şifrenin reddi; girdi doğrulama |
 
 Çalıştırmak için: `gradlew.bat test`

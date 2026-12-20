@@ -10,8 +10,8 @@ android {
         applicationId 'com.dupfilecleaner.android'
         minSdk 26          // Android 8.0+: core modülünün kullandığı java.nio.file için gerekli
         targetSdk 35
-        versionCode 6
-        versionName '1.1.4'
+        versionCode 7
+        versionName '1.1.5'
     }
 
     // Her derlemede (bilgisayarda ya da GitHub'da) aynı imza kullanılsın diye sabit geliştirme anahtarı.

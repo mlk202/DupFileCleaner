@@ -165,6 +165,7 @@ a { color: inherit; }
 .platform.primary .btn:hover { background: #ffd34f; border-color: #ffd34f; }
 .platform-note { font-size: 14px; color: var(--muted); }
 .platform.primary .platform-note { color: #9aa8cc; }
+.platform-note a { color: inherit; text-decoration: underline; font-weight: 600; }
 
 /* ---------- Bölüm başlıkları ---------- */
 .section { padding: 96px 0; }
